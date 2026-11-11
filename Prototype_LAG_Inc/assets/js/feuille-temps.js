@@ -1,10 +1,4 @@
-/* =====================================================================
-   Feuille de temps hebdomadaire (US-08, US-09, US-10, ENF-07)
-   - totaux par ligne, par jour et pour la semaine, calculés en direct
-   - contrôle : heures positives, au plus 16 h par jour
-   - ajout et retrait de lignes (tâches ouvertes et assignées)
-   Les mêmes règles sont revérifiées par le serveur (ENF-05).
-   ===================================================================== */
+
 (function () {
   'use strict';
 

@@ -1,8 +1,4 @@
-/* =====================================================================
-   Tableau Kanban (US-13, US-04)
-   Déplacer une carte change le statut de la tâche : POST {base}{id}/statut
-   Si le serveur refuse (droits, règle d'affaires), la carte revient à sa place.
-   ===================================================================== */
+
 (function () {
   'use strict';
 
