@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="_csrf"/>
+<meta name="_csrf_header"/>
+<title>Accès refusé – LAG Inc. (prototype)</title>
+<link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../assets/css/app.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="tableau-bord.html">
+<span class="brand-mark">LAG</span>
+<span>LAG Inc.<small>Projets et temps</small></span>
+</a>
+<nav class="nav flex-column">
+<div class="nav-section">Administration</div>
+<a class="nav-link" href="tableau-bord.html">
+<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+<a class="nav-link" href="utilisateurs.html">
+<i class="bi bi-people"></i> Utilisateurs</a>
+
+</nav>
+<div class="sidebar-footer">6GEI505 · UQAC</div>
+</aside>
+<div class="main">
+<header class="topbar">
+<div class="d-flex align-items-center gap-2">
+<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+<i class="bi bi-list"></i></button>
+<nav aria-label="Fil d'Ariane">
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="tableau-bord.html">Accueil</a></li>
+<li aria-current="page" class="breadcrumb-item active">Accès refusé</li>
+</ol>
+</nav>
+</div>
+<div class="d-flex align-items-center gap-3"><div aria-label="Changer de vue" class="btn-group btn-group-sm proto-vues" role="group"><a class="btn btn-outline-secondary" href="../gestionnaire/acces-refuse.html">Gestionnaire</a><a class="btn btn-outline-secondary" href="../employe/acces-refuse.html">Employé</a><a class="btn btn-primary" href="../admin/acces-refuse.html">Admin</a></div>
+<div class="user-chip">
+<span class="avatar">AD</span>
+<span class="d-none d-sm-block">
+<span class="name d-block">Abdramane Dramé</span>
+<span class="role">Administrateur</span>
+</span>
+</div>
+<form action="../index.html" method="get">
+<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+</form>
+</div>
+</header>
+<main class="content">
+<div class="card mx-auto" style="max-width: 560px"><div class="card-body text-center py-5">
+<span class="kpi-icon tone-red mx-auto mb-3"><i class="bi bi-shield-lock"></i></span>
+<h1 class="h4 fw-bold">Accès refusé</h1>
+<p class="text-muted">Votre rôle ne vous permet pas d’accéder à cette page ou d’effectuer cette action.
+          Si vous pensez qu’il s’agit d’une erreur, communiquez avec l’administrateur.</p>
+<a class="btn btn-primary" href="tableau-bord.html">Retour au tableau de bord</a>
+</div></div>
+</main>
+</div>
+</div>
+
+<script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>
