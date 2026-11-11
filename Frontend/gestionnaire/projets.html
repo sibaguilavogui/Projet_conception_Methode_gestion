@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="_csrf"/>
+<meta name="_csrf_header"/>
+<title>Projets – LAG Inc. (prototype)</title>
+<link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../assets/css/app.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="tableau-bord.html">
+<span class="brand-mark">LAG</span>
+<span>LAG Inc.<small>Projets et temps</small></span>
+</a>
+<nav class="nav flex-column">
+<a class="nav-link" href="tableau-bord.html">
+<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+
+
+<div class="nav-section">Gestion</div>
+<a class="nav-link active" href="projets.html">
+<i class="bi bi-folder2-open"></i> Projets</a>
+<a class="nav-link" href="taches.html">
+<i class="bi bi-list-task"></i> Tâches</a>
+<a class="nav-link" href="modeles.html">
+<i class="bi bi-files"></i> Modèles</a>
+<a class="nav-link" href="approbations.html">
+<i class="bi bi-check2-square"></i> Approbations
+        <span class="badge rounded-pill text-bg-warning">0</span></a>
+<div class="nav-section">Suivi</div>
+<a class="nav-link" href="kanban.html">
+<i class="bi bi-kanban"></i> Tableau Kanban</a>
+<a class="nav-link" href="estime-reel.html">
+<i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+
+
+
+
+
+</nav>
+<div class="sidebar-footer">6GEI505 · UQAC</div>
+</aside>
+<div class="main">
+<header class="topbar">
+<div class="d-flex align-items-center gap-2">
+<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+<i class="bi bi-list"></i></button>
+<nav aria-label="Fil d'Ariane">
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="tableau-bord.html">Accueil</a></li>
+<li aria-current="page" class="breadcrumb-item active">Projets</li>
+</ol>
+</nav>
+</div>
+<div class="d-flex align-items-center gap-3"><div aria-label="Changer de vue" class="btn-group btn-group-sm proto-vues" role="group"><a class="btn btn-primary" href="../gestionnaire/projets.html">Gestionnaire</a><a class="btn btn-outline-secondary" href="../employe/projets.html">Employé</a><a class="btn btn-outline-secondary" href="../admin/utilisateurs.html">Admin</a></div>
+<div class="user-chip">
+<span class="avatar">SG</span>
+<span class="d-none d-sm-block">
+<span class="name d-block">Siba Guilavogui</span>
+<span class="role">Gestionnaire de projet</span>
+</span>
+</div>
+<form action="../index.html" method="get">
+<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+</form>
+</div>
+</header>
+<main class="content">
+
+<div class="page-head">
+<div>
+<h1>Projets</h1>
+<p>Vos projets sont modifiables ; ceux des autres gestionnaires sont en lecture seule.</p>
+
+</div>
+<a class="btn btn-primary" href="projet-formulaire.html">
+<i class="bi bi-plus-lg me-1"></i>Nouveau projet</a>
+</div>
+<div class="card">
+
+<form action="projets.html" class="card-body border-bottom d-flex flex-wrap gap-2 align-items-center" method="get">
+<div class="input-group" style="max-width: 360px">
+<span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+<input aria-label="Rechercher un projet" class="form-control" name="q" placeholder="Rechercher par code ou nom" type="search"/>
+</div>
+<select aria-label="Filtrer par statut" class="form-select w-auto" data-auto-submit="" name="statut">
+<option value="">Tous les statuts</option>
+<option value="ACTIF">Actif</option>
+<option value="EN_ATTENTE">En attente</option>
+<option value="COMPLETE">Complété</option>
+</select>
+<div class="form-check form-switch ms-2">
+<input class="form-check-input" data-auto-submit="" id="mesProjets" name="mesProjets" role="switch" type="checkbox" value="true"/>
+<label class="form-check-label" for="mesProjets">Mes projets seulement</label>
+</div>
+<button class="btn btn-outline-secondary ms-auto" type="submit">Filtrer</button>
+</form>
+<div class="table-responsive">
+<table class="table table-hover">
+<thead><tr>
+<th>Code</th><th>Nom du projet</th><th>Gestionnaire</th><th>Statut</th>
+<th class="text-end">Heures (réel / budget)</th><th>Échéance</th><th></th></tr></thead>
+<tbody>
+<tr><td class="empty-state" colspan="7"><i class="bi bi-folder2-open"></i>Aucun projet enregistré.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<p class="legende-chiffres mt-2">Les projets créés apparaîtront dans cette liste.</p>
+</main>
+</div>
+</div>
+
+<script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/app.js"></script>
+
+</body>
+</html>
