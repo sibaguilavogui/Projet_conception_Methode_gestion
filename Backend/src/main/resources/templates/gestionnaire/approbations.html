@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="_csrf" th:content="${_csrf.token}"/>
+<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+<title>Approbations – LAG Inc.</title>
+<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="/gestionnaire/tableau-bord">
+<span class="brand-mark">LAG</span>
+<span>LAG Inc.<small>Projets et temps</small></span>
+</a>
+<nav class="nav flex-column">
+<a class="nav-link" href="/gestionnaire/tableau-bord">
+<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+<div class="nav-section">Gestion</div>
+<a class="nav-link" href="/gestionnaire/projets">
+<i class="bi bi-folder2-open"></i> Projets</a>
+<a class="nav-link" href="/gestionnaire/taches">
+<i class="bi bi-list-task"></i> Tâches</a>
+<a class="nav-link" href="/gestionnaire/modeles">
+<i class="bi bi-files"></i> Modèles</a>
+<a class="nav-link active" href="/gestionnaire/approbations">
+<i class="bi bi-check2-square"></i> Approbations
+        <span class="badge rounded-pill text-bg-warning">0</span></a>
+<div class="nav-section">Suivi</div>
+<a class="nav-link" href="/gestionnaire/kanban">
+<i class="bi bi-kanban"></i> Tableau Kanban</a>
+<a class="nav-link" href="/gestionnaire/estime-reel">
+<i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+</nav>
+<div class="sidebar-footer">6GEI505 · UQAC</div>
+</aside>
+<div class="main">
+<header class="topbar">
+<div class="d-flex align-items-center gap-2">
+<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+<i class="bi bi-list"></i></button>
+<nav aria-label="Fil d'Ariane">
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+<li aria-current="page" class="breadcrumb-item active">Approbations</li>
+</ol>
+</nav>
+</div>
+<div class="d-flex align-items-center gap-3">
+<div class="user-chip">
+<span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+<span class="d-none d-sm-block">
+<span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
+<span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
+</span>
+</div>
+<form method="post" th:action="@{/deconnexion}">
+<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+</form>
+</div>
+</header>
+<main class="content">
+<div class="page-head">
+<div><h1>Approbation des feuilles de temps</h1>
+<p>Une feuille approuvée est verrouillée définitivement ; une feuille rejetée retourne à l’employé pour correction.</p></div>
+</div>
+<div class="card">
+<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+<ul class="nav nav-pills">
+<li class="nav-item"><a class="nav-link active" href="/gestionnaire/approbations">À approuver
+              <span class="badge rounded-pill text-bg-warning ms-1">0</span></a></li>
+<li class="nav-item"><a class="nav-link" href="/gestionnaire/approbations">Approuvées
+              <span class="badge rounded-pill text-bg-light ms-1">0</span></a></li>
+<li class="nav-item"><a class="nav-link" href="/gestionnaire/approbations">Rejetées
+              <span class="badge rounded-pill text-bg-light ms-1">0</span></a></li>
+</ul>
+<form action="/gestionnaire/approbations" class="input-group" method="get" style="max-width: 300px">
+<input name="onglet" type="hidden"/>
+<span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+<input aria-label="Rechercher un employé" class="form-control" name="q" placeholder="Rechercher un employé" type="search"/>
+</form>
+</div>
+<div class="table-responsive">
+<table class="table table-hover">
+<thead><tr><th>Employé</th><th>Semaine</th><th class="text-end">Total</th><th>Soumise le</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+<tbody>
+<tr><td class="empty-state" colspan="6"><i class="bi bi-check2-all"></i>Aucune feuille dans cette catégorie.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+</div>
+</div>
+<div aria-hidden="true" aria-labelledby="titreDecision" class="modal fade" id="modalDecision" tabindex="-1">
+<div class="modal-dialog"><form action="/gestionnaire/approbations" class="modal-content" method="get">
+<div class="modal-header"><h2 class="modal-title fs-5" id="titreDecision">Approuver la feuille</h2>
+<button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+<div class="modal-body">
+<p data-texte-approuver="">Approuver les <strong data-total=""></strong> h de <strong data-employe=""></strong> ?
+        Les heures seront <strong>verrouillées définitivement</strong> et ne pourront plus être modifiées.</p>
+<p class="d-none" data-texte-rejeter="">Rejeter la feuille de <strong data-employe=""></strong> ?
+        Elle redeviendra modifiable par l’employé, qui devra la soumettre de nouveau.</p>
+</div>
+<div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
+<button class="btn btn-success" data-bouton-decision="" type="submit">Approuver</button></div>
+</form></div>
+</div>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
+</body>
+</html>
