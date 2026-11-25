@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="_csrf" th:content="${_csrf.token}"/>
+<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+<title>Nouvelle tâche – LAG Inc.</title>
+<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="/gestionnaire/tableau-bord">
+<span class="brand-mark">LAG</span>
+<span>LAG Inc.<small>Projets et temps</small></span>
+</a>
+<nav class="nav flex-column">
+<a class="nav-link" href="/gestionnaire/tableau-bord">
+<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+<div class="nav-section">Gestion</div>
+<a class="nav-link" href="/gestionnaire/projets">
+<i class="bi bi-folder2-open"></i> Projets</a>
+<a class="nav-link active" href="/gestionnaire/taches">
+<i class="bi bi-list-task"></i> Tâches</a>
+<a class="nav-link" href="/gestionnaire/modeles">
+<i class="bi bi-files"></i> Modèles</a>
+<a class="nav-link" href="/gestionnaire/approbations">
+<i class="bi bi-check2-square"></i> Approbations
+        <span class="badge rounded-pill text-bg-warning">0</span></a>
+<div class="nav-section">Suivi</div>
+<a class="nav-link" href="/gestionnaire/kanban">
+<i class="bi bi-kanban"></i> Tableau Kanban</a>
+<a class="nav-link" href="/gestionnaire/estime-reel">
+<i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+</nav>
+<div class="sidebar-footer">6GEI505 · UQAC</div>
+</aside>
+<div class="main">
+<header class="topbar">
+<div class="d-flex align-items-center gap-2">
+<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+<i class="bi bi-list"></i></button>
+<nav aria-label="Fil d'Ariane">
+<ol class="breadcrumb">
+<li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+<li aria-current="page" class="breadcrumb-item active">Nouvelle tâche</li>
+</ol>
+</nav>
+</div>
+<div class="d-flex align-items-center gap-3">
+<div class="user-chip">
+<span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+<span class="d-none d-sm-block">
+<span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
+<span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
+</span>
+</div>
+<form method="post" th:action="@{/deconnexion}">
+<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+</form>
+</div>
+</header>
+<main class="content">
+<div class="page-head">
+<div>
+<h1>Nouvelle tâche ou sous-tâche</h1>
+<p>Projet <a class="fw-semibold" href="/gestionnaire/projets">PRJ-001 – Migration informatique</a></p>
+</div>
+</div>
+<form action="/gestionnaire/tache-formulaire" class="card" method="get" novalidate="" style="max-width: 920px">
+<div class="card-body">
+<div class="row g-3">
+<div class="col-md-6">
+<label class="form-label" for="idParente">Tâche parente</label>
+<select class="form-select" id="idParente">
+<option value="">Aucune – tâche principale</option>
+<option>T2 – Développement</option>
+<option>— T2.1 – Développement backend</option>
+</select>
+<div class="form-text">Choisissez une tâche existante pour créer une sous-tâche. Aucune limite de niveau.</div>
+</div>
+<div class="col-md-6">
+<label class="form-label" for="statut">Statut</label>
+<select class="form-select" id="statut">
+<option value="ACTIVE">Active</option>
+<option value="EN_ATTENTE">En attente</option>
+<option value="EN_REVISION">En révision</option>
+<option value="TERMINEE">Terminée / fermée</option>
+</select>
+<div class="form-text">Une tâche terminée ou fermée n’accepte plus de saisie d’heures.</div>
+</div>
+<div class="col-md-8">
+<label class="form-label" for="nom">Titre de la tâche *</label>
+<input class="form-control" id="nom" maxlength="100" placeholder="Développement backend" required=""/>
+<div class="invalid-feedback">Le titre est obligatoire.</div>
+</div>
+<div class="col-md-4">
+<label class="form-label" for="heuresEstimees">Heures estimées *</label>
+<div class="input-group has-validation">
+<input class="form-control tabular" id="heuresEstimees" min="0" placeholder="40" required="" step="0.5" type="number"/>
+<span class="input-group-text">h</span>
+<div class="invalid-feedback">Les heures estimées doivent être positives ou nulles.</div>
+</div>
+</div>
+<div class="col-12">
+<label class="form-label" for="description">Description</label>
+<textarea class="form-control" id="description" placeholder="Résultat attendu, précisions utiles" rows="3"></textarea>
+</div>
+<div class="col-12">
+<div class="d-flex justify-content-between align-items-end mb-2">
+<span class="form-label mb-0">Employés assignés</span>
+<input aria-label="Filtrer les employés" class="form-control form-control-sm w-auto" data-filtre-liste="#listeEmployes" placeholder="Filtrer les employés" type="search"/>
+</div>
+<div class="border rounded p-2 row row-cols-1 row-cols-md-2 row-cols-xl-3 g-1 mx-0" id="listeEmployes">
+<div class="col">
+<label class="d-flex align-items-center gap-2 p-2 rounded border-0 w-100" style="cursor:pointer">
+<input class="form-check-input mt-0" type="checkbox"/>
+<span class="avatar avatar-sm">AB</span><span>Adama A. Baldé</span>
+</label>
+</div>
+<div class="col"><label class="d-flex align-items-center gap-2 p-2"><input checked="" class="form-check-input mt-0" type="checkbox"/>
+<span class="avatar avatar-sm">AD</span>Abdramane Dramé</label></div>
+<div class="col"><label class="d-flex align-items-center gap-2 p-2"><input class="form-check-input mt-0" type="checkbox"/>
+<span class="avatar avatar-sm">ID</span>Ibrahima Diallo</label></div>
+</div>
+<div class="form-text">Seuls les employés assignés voient la tâche et peuvent y saisir des heures.</div>
+</div>
+</div>
+</div>
+<div class="card-footer bg-white d-flex justify-content-end gap-2 py-3">
+<a class="btn btn-outline-secondary" href="/gestionnaire/projets">Annuler</a>
+<button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Enregistrer la tâche</button>
+</div>
+</form>
+</main>
+</div>
+</div>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
+</body>
+</html>
