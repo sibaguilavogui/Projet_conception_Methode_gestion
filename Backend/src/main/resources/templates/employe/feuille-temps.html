@@ -1,154 +1,217 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>Feuille de temps – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Feuille de temps – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/employe/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<a class="nav-link" href="/employe/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<div class="nav-section">Mon travail</div>
-<a class="nav-link" href="/employe/projets">
-<i class="bi bi-folder2-open"></i> Mes projets</a>
-<a class="nav-link" href="/employe/mes-taches">
-<i class="bi bi-list-check"></i> Mes tâches</a>
-<a class="nav-link active" href="/employe/feuille-temps">
-<i class="bi bi-calendar-week"></i> Feuille de temps</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/employe/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">Feuille de temps</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">AB</span>
-<span class="d-none d-sm-block">
-<span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Adama A. Baldé</span>
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/employe/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/employe/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <div class="nav-section">Mon travail</div>
+            <a class="nav-link" href="/employe/projets">
+                <i class="bi bi-folder2-open"></i> Mes projets</a>
+            <a class="nav-link" href="/employe/mes-taches">
+                <i class="bi bi-list-check"></i> Mes tâches</a>
+            <a class="nav-link active" href="/employe/feuille-temps">
+                <i class="bi bi-calendar-week"></i> Feuille de temps</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/employe/tableau-bord">Accueil</a></li>
+                        <li aria-current="page" class="breadcrumb-item active">Feuille de temps</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">BD</span>
+                    <span class="d-none d-sm-block">
+<span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">babacar diasse</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Employé</span>
 </span>
-</div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
-</div>
-</header>
-<main class="content">
-<div class="page-head">
-<div>
-<h1>Feuille de temps</h1>
-<p>Saisissez vos heures par tâche et par jour, puis soumettez la feuille à votre gestionnaire.</p>
-</div>
-<div class="d-flex align-items-center gap-2">
-<a aria-label="Semaine précédente" class="btn btn-outline-secondary" href="/employe/feuille-temps"><i class="bi bi-chevron-left"></i></a>
-<span class="fw-semibold tabular px-2">Semaine du 2 nov. au 8 nov. 2026</span>
-<a aria-label="Semaine suivante" class="btn btn-outline-secondary" href="/employe/feuille-temps"><i class="bi bi-chevron-right"></i></a>
-</div>
-</div>
-<form action="/employe/feuille-temps" data-max-jour="16" data-modifiable="true" id="formFeuille" method="get">
-<div class="card">
-<div class="card-header d-flex justify-content-between align-items-center">
-<span>Heures de la semaine</span>
-<span class="statut statut-brouillon">Brouillon</span>
-</div>
-<div class="table-responsive">
-<table class="table feuille" id="grilleFeuille">
-<thead><tr>
-<th>Tâche / projet</th>
-<th class="jour">
-<span>Lun</span><small class="tabular">02/11</small></th>
-<th class="jour">Mar<small>03/11</small></th><th class="jour">Mer<small>04/11</small></th>
-<th class="jour">Jeu<small>05/11</small></th><th class="jour">Ven<small>06/11</small></th>
-<th class="jour weekend">Sam<small>07/11</small></th><th class="jour weekend">Dim<small>08/11</small></th>
-<th>Total</th><th></th>
-</tr></thead>
-<tbody>
-</tbody>
-<tfoot><tr>
-<td>Total par jour</td>
-<td class="total-jour" data-jour="0">0,0</td><td class="total-jour" data-jour="1">0,0</td>
-<td class="total-jour" data-jour="2">0,0</td><td class="total-jour" data-jour="3">0,0</td>
-<td class="total-jour" data-jour="4">0,0</td><td class="total-jour" data-jour="5">0,0</td>
-<td class="total-jour" data-jour="6">0,0</td>
-<td id="totalSemaine">0,0</td><td></td>
-</tr></tfoot>
-</table>
-</div>
-<div class="card-body border-top">
-<div class="d-flex flex-wrap gap-2 align-items-center">
-<select aria-label="Ajouter une tâche à la feuille" class="form-select w-auto" id="choixTache">
-<option value="">Ajouter une tâche…</option>
-</select>
-<button class="btn btn-outline-primary" id="btnAjouterLigne" type="button"><i class="bi bi-plus-lg me-1"></i>Ajouter la ligne</button>
-<span class="small text-muted ms-1">Seules vos tâches ouvertes apparaissent dans la liste.</span>
-</div>
-<div class="alert alert-danger d-none mt-3 mb-0 py-2" id="erreurFeuille" role="alert"></div>
-</div>
-<div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
-<div class="fs-5">Total de la semaine : <strong class="tabular" id="totalSemaineTexte">0,0 h</strong></div>
-<div class="d-flex gap-2">
-<button class="btn btn-outline-secondary" type="submit"><i class="bi bi-save me-1"></i>Enregistrer le brouillon</button>
-<button class="btn btn-primary" data-bs-target="#modalSoumettre" data-bs-toggle="modal" id="btnSoumettre" type="button">
-<i class="bi bi-send me-1"></i>Soumettre</button>
-</div>
-</div>
-</div>
-<div aria-hidden="true" aria-labelledby="titreSoumettre" class="modal fade" id="modalSoumettre" tabindex="-1">
-<div class="modal-dialog"><div class="modal-content">
-<div class="modal-header"><h2 class="modal-title fs-5" id="titreSoumettre">Soumettre la feuille de temps</h2>
-<button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
-<div class="modal-body">
-<p>Vous soumettez <strong class="tabular" data-total-modal="">0,0 h</strong> pour cette semaine.</p>
-<p class="mb-0 text-muted">Une fois soumise, la feuille ne peut plus être modifiée, sauf si votre gestionnaire la rejette.</p>
-</div>
-<div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
-<button class="btn btn-primary" formaction="/employe/feuille-temps" type="submit">Soumettre</button></div>
-</div></div>
-</div>
-</form>
-<template id="modeleLigne">
-<tr data-ligne="">
-<td><input name="lignes[__I__].tacheId" type="hidden" value="__TACHE__"/>
-<div class="fw-semibold" data-libelle=""></div><div class="small text-muted tabular" data-projet=""></div></td>
-<td><input class="form-control form-control-sm heures" data-jour="0" inputmode="decimal" max="16" min="0" name="lignes[__I__].heures[0]" step="0.25" type="number"/></td>
-<td><input class="form-control form-control-sm heures" data-jour="1" inputmode="decimal" max="16" min="0" name="lignes[__I__].heures[1]" step="0.25" type="number"/></td>
-<td><input class="form-control form-control-sm heures" data-jour="2" inputmode="decimal" max="16" min="0" name="lignes[__I__].heures[2]" step="0.25" type="number"/></td>
-<td><input class="form-control form-control-sm heures" data-jour="3" inputmode="decimal" max="16" min="0" name="lignes[__I__].heures[3]" step="0.25" type="number"/></td>
-<td><input class="form-control form-control-sm heures" data-jour="4" inputmode="decimal" max="16" min="0" name="lignes[__I__].heures[4]" step="0.25" type="number"/></td>
-<td class="weekend"><input class="form-control form-control-sm heures" data-jour="5" inputmode="decimal" max="16" min="0" name="lignes[__I__].heures[5]" step="0.25" type="number"/></td>
-<td class="weekend"><input class="form-control form-control-sm heures" data-jour="6" inputmode="decimal" max="16" min="0" name="lignes[__I__].heures[6]" step="0.25" type="number"/></td>
-<td class="total-ligne">0,0</td>
-<td><button aria-label="Retirer la ligne" class="btn btn-sm btn-light" data-retirer-ligne="" type="button"><i class="bi bi-x-lg"></i></button></td>
-</tr>
-</template>
-</main>
-</div>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+
+            <div class="alert alert-success" th:if="${messageSucces}"><i class="bi bi-check-circle me-1"></i><span th:text="${messageSucces}">Message</span></div>
+            <div class="alert alert-danger" th:if="${messageErreur}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${messageErreur}">Erreur</span></div>
+
+            <div class="page-head">
+                <div>
+                    <h1>Feuille de temps</h1>
+                    <p th:if="${feuille == null}">Une feuille par projet et par semaine.</p>
+                    <p th:if="${feuille != null}" th:text="${feuille.libellePeriode}">Du … au …</p>
+                </div>
+                <div class="d-flex align-items-center gap-2" th:if="${feuille != null}">
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/employe/feuille-temps(projet=${idProjet}, jour=${semainePrecedente})}">
+                        <i class="bi bi-chevron-left"></i><span class="d-none d-md-inline ms-1">Semaine précédente</span></a>
+                    <a class="btn btn-outline-secondary"
+                       th:href="@{/employe/feuille-temps(projet=${idProjet}, jour=${semaineSuivante})}">
+                        <span class="d-none d-md-inline me-1">Semaine suivante</span><i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+
+            <div class="card" th:if="${#lists.isEmpty(mesProjets)}">
+                <div class="card-body empty-state">
+                    <i class="bi bi-calendar-week"></i>
+                    Aucune tâche ne vous est affectée : il n'y a pas encore d'heures à déclarer.
+                </div>
+            </div>
+
+            <div th:if="${feuille != null}">
+
+                <div class="card mb-3">
+                    <form action="/employe/feuille-temps" class="card-body d-flex flex-wrap gap-2 align-items-end" method="get">
+                        <div>
+                            <label class="form-label" for="projet">Projet</label>
+                            <select class="form-select" id="projet" name="projet" onchange="this.form.submit()">
+                                <option th:each="p : ${mesProjets}" th:selected="${p.idProjet == idProjet}"
+                                        th:text="${p.codeProjet} + ' – ' + ${p.titre}" th:value="${p.idProjet}">PRJ-001</option>
+                            </select>
+                        </div>
+                        <input name="jour" th:value="${feuille.semaineDebut}" type="hidden"/>
+                        <div class="form-text ms-2 mb-2">Chaque projet a sa propre feuille, approuvée par son gestionnaire.</div>
+                    </form>
+                </div>
+
+                <div class="alert alert-warning" th:if="${feuille.rejetee}">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    <strong>Feuille rejetée.</strong> Motif : <span th:text="${feuille.commentaireRejet}">…</span>
+                    Corrigez vos lignes puis soumettez-la de nouveau.
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                        <span th:class="${feuille.statutFeuille.css}" th:text="${feuille.statutFeuille.libelle}">Brouillon</span>
+                        <span class="text-secondary">Total sur ce projet :
+                        <strong class="tabular" th:text="${#numbers.formatDecimal(feuille.totalHeures, 1, 1)} + ' h'">0 h</strong></span>
+                        <form class="ms-auto" method="post"
+                              th:action="@{/employe/feuille-temps/{id}/soumettre(id=${feuille.idFeuille})}"
+                              th:if="${feuille.estModifiable() and !#lists.isEmpty(feuille.saisies)}">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-send me-1"></i>Soumettre la semaine</button>
+                        </form>
+                        <span class="text-secondary ms-auto" th:if="${feuille.soumise}">
+                        <i class="bi bi-hourglass-split me-1"></i>En attente de la décision de votre gestionnaire.</span>
+                        <span class="text-success ms-auto" th:if="${feuille.approuvee}">
+                        <i class="bi bi-lock me-1"></i>Approuvée et verrouillée.</span>
+                    </div>
+                    <div class="card-body border-top">
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="border rounded px-3 py-2 text-center" th:each="j : ${joursFeuille}"
+                                 th:classappend="${j.sature} ? 'border-danger text-danger' : ''">
+                                <div class="small text-secondary" th:text="${j.libelleCourt}">lun 1</div>
+                                <div class="tabular fw-semibold" th:text="${#numbers.formatDecimal(j.heures, 1, 1)}">0,0</div>
+                            </div>
+                        </div>
+                        <div class="form-text mt-2">Heures de votre journée, tous projets confondus. Plafond : 16 h.</div>
+                    </div>
+                </div>
+
+                <div class="card mb-3" th:if="${feuille.estModifiable()}">
+                    <form class="card-body row g-2 align-items-end" method="post"
+                          th:action="@{/employe/feuille-temps/saisies}" th:object="${formulaire}">
+                        <input name="projet" th:value="${idProjet}" type="hidden"/>
+                        <input name="jour" th:value="${feuille.semaineDebut}" type="hidden"/>
+                        <div class="col-md-4">
+                            <label class="form-label" for="idTache">Tâche *</label>
+                            <select class="form-select" id="idTache" required="" th:field="*{idTache}">
+                                <option value="">Choisissez une tâche…</option>
+                                <option th:each="t : ${mesTaches}" th:if="${!t.terminee}"
+                                        th:text="${t.nomTache}" th:value="${t.idTache}">Conception</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label" for="dateSaisie">Jour *</label>
+                            <select class="form-select" id="dateSaisie" required="" th:field="*{dateSaisie}">
+                                <option th:each="j : ${joursFeuille}" th:selected="${j.aujourdhui}"
+                                        th:text="${j.libelleComplet}" th:value="${j.date}">lundi 1 janvier</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="heures">Heures *</label>
+                            <div class="input-group">
+                                <input class="form-control tabular" id="heures" max="16" min="0.5" required="" step="0.5"
+                                       th:field="*{heures}" type="number"/>
+                                <span class="input-group-text">h</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label" for="commentaire">Note</label>
+                            <input class="form-control" id="commentaire" maxlength="255" placeholder="facultatif" th:field="*{commentaire}"/>
+                        </div>
+                        <div class="col-md-1 d-grid">
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i></button>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-text">Seules les tâches de ce projet où vous êtes affecté apparaissent. Une tâche terminée n'accepte plus d'heures.</div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead><tr>
+                                <th>Jour</th><th>Tâche</th><th>Note</th>
+                                <th class="text-end">Heures</th><th class="text-end">Actions</th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="s : ${feuille.saisies}">
+                                <td th:text="${s.libelleJour}">lun 1 jan</td>                                <td th:text="${s.tache.nomTache}">Conception</td>
+                                <td class="small text-secondary" th:text="${s.commentaire}"></td>
+                                <td class="text-end tabular fw-semibold" th:text="${#numbers.formatDecimal(s.heuresTravaillees, 1, 1)} + ' h'">0 h</td>
+                                <td class="text-end">
+                                    <form class="d-inline" method="post"
+                                          th:action="@{/employe/feuille-temps/saisies/{id}/supprimer(id=${s.idSaisie})}"
+                                          th:if="${feuille.estModifiable()}">
+                                        <input name="projet" th:value="${idProjet}" type="hidden"/>
+                                        <input name="jour" th:value="${feuille.semaineDebut}" type="hidden"/>
+                                        <button class="btn btn-sm btn-outline-danger" title="Supprimer cette ligne" type="submit">
+                                            <i class="bi bi-trash"></i></button>
+                                    </form>
+                                    <span class="text-secondary small" th:unless="${feuille.estModifiable()}">
+                                    <i class="bi bi-lock"></i></span>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(feuille.saisies)}">
+                                <td class="empty-state" colspan="5"><i class="bi bi-calendar-week"></i>Aucune heure déclarée cette semaine sur ce projet.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
 </div>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
-<script src="/assets/js/feuille-temps.js" th:src="@{/assets/js/feuille-temps.js}"></script>
 </body>
 </html>
