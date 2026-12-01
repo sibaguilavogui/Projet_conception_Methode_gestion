@@ -1,4 +1,4 @@
-﻿-- ======================================================================
+-- ======================================================================
 --  LAG Inc. - schéma de la base de données (MySQL)
 --  Identique au diagramme de base de données de l'équipe.
 --  Exécuté automatiquement au démarrage ; ne recrée pas ce qui existe.
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     prenom             VARCHAR(50)   NOT NULL,
     courriel           VARCHAR(100)  NOT NULL,
     mot_de_passe_hash  VARCHAR(255)  NOT NULL,
-    est_actif          BOOLEAN       NOT NULL DEFAULT TRUE,
+    statut_compte      ENUM('EN_ATTENTE','ACTIF','DESACTIVE') NOT NULL DEFAULT 'EN_ATTENTE',
     id_role            INT           NOT NULL,
     PRIMARY KEY (id_utilisateur),
     UNIQUE KEY uq_utilisateur_courriel (courriel),
@@ -94,3 +94,4 @@ CREATE TABLE IF NOT EXISTS saisie_temps (
     CONSTRAINT fk_saisie_feuille FOREIGN KEY (id_feuille) REFERENCES feuille_temps (id_feuille),
     CONSTRAINT fk_saisie_tache   FOREIGN KEY (id_tache)   REFERENCES tache (id_tache)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
