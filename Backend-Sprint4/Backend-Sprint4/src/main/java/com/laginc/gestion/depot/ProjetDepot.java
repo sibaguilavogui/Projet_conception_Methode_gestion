@@ -17,4 +17,7 @@ public interface ProjetDepot extends JpaRepository<Projet, Long> {
     long countByStatutProjet(StatutProjet statutProjet);
 
     long countByGestionnaireIdUtilisateur(Long idGestionnaire);
+
+    /** US-15 : les modèles de projet. */
+    List<Projet> findByEstTemplateTrueOrderByTitreAsc();
 }

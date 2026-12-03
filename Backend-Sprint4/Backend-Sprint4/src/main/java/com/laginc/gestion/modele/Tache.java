@@ -49,7 +49,7 @@ public class Tache {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "statut_tache", nullable = false, length = 20)
-    private StatutTache statutTache = StatutTache.ACTIVE;
+    private StatutTache statutTache = StatutTache.BACKLOG;
 
     @Column(name = "heures_estimees", precision = 6, scale = 2)
     private BigDecimal heuresEstimees = BigDecimal.ZERO;
@@ -114,6 +114,14 @@ public class Tache {
     /** US-08 : saisie possible seulement sur une tâche non terminée et assignée. */
     public boolean accepteSaisie(Long idEmploye) {
         return !isTerminee() && estAffecteA(idEmploye);
+    }
+
+    /** Identifiants des employés affectés, séparés par des virgules (pour le formulaire). */
+    public String getIdsAffectes() {
+        return affectations.stream()
+                .map(a -> String.valueOf(a.getEmploye().getIdUtilisateur()))
+                .reduce((a, b) -> a + "," + b)
+                .orElse("");
     }
 
     /** Noms des employés affectés, pour l'affichage. */

@@ -1,0 +1,236 @@
+/* =====================================================================
+   LAG Inc. – Gestion de projets et du temps
+   Thème de l'application (surcouche de Bootstrap 5)
+   ===================================================================== */
+
+:root {
+  --lag-forest: #163b2b;      /* menu latéral */
+  --lag-forest-2: #24523b;    /* survol du menu */
+  --lag-primary: #2f9a5d;     /* actions principales */
+  --lag-primary-dark: #237846;
+  --lag-bg: #f3f5f9;          /* fond des pages */
+  --lag-border: #dfe4ec;
+  --lag-text: #1d2433;
+  --lag-muted: #64708a;
+  --sidebar-w: 248px;
+
+  --bs-primary: var(--lag-primary);
+  --bs-primary-rgb: 47, 154, 93;
+  --bs-body-color: var(--lag-text);
+  --bs-body-font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+body { background: var(--lag-bg); font-size: .94rem; }
+
+.btn-primary { --bs-btn-bg: var(--lag-primary); --bs-btn-border-color: var(--lag-primary);
+  --bs-btn-hover-bg: var(--lag-primary-dark); --bs-btn-hover-border-color: var(--lag-primary-dark);
+  --bs-btn-active-bg: var(--lag-primary-dark); }
+.btn-outline-primary { --bs-btn-color: var(--lag-primary); --bs-btn-border-color: var(--lag-primary);
+  --bs-btn-hover-bg: var(--lag-primary); --bs-btn-hover-border-color: var(--lag-primary); }
+a { color: var(--lag-primary); text-decoration: none; }
+a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
+:root { --bs-link-color: var(--lag-primary); --bs-link-color-rgb: 47, 154, 93; --bs-link-hover-color: var(--lag-primary-dark); --bs-link-hover-color-rgb: 35, 120, 70; }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--lag-primary); --bs-nav-link-color: var(--lag-primary); --bs-nav-link-hover-color: var(--lag-primary-dark); }
+.sidebar a:hover, .btn:hover, .card:hover { text-decoration: none; }
+.text-muted { color: var(--lag-muted) !important; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ---------- Structure ---------- */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0; background: var(--lag-forest); color: #c9d3e6;
+  display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+}
+.sidebar .brand {
+  display: flex; align-items: center; gap: .6rem; padding: 1.25rem 1.25rem 1rem;
+  color: #fff; text-decoration: none; font-weight: 700; font-size: 1.15rem; letter-spacing: .02em;
+}
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 8px; background: var(--lag-primary);
+  display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: #fff;
+}
+.brand small { display: block; font-weight: 400; font-size: .72rem; color: #8fa0bd; letter-spacing: 0; }
+.sidebar .nav-section {
+  padding: 1rem 1.25rem .35rem; font-size: .7rem; text-transform: uppercase;
+  letter-spacing: .08em; color: #7d8dab;
+}
+.sidebar .nav-link {
+  display: flex; align-items: center; gap: .7rem; color: #c9d3e6; padding: .55rem 1.25rem;
+  border-left: 3px solid transparent; font-size: .92rem;
+}
+.sidebar .nav-link i { font-size: 1.05rem; width: 1.2rem; text-align: center; }
+.sidebar .nav-link:hover { background: var(--lag-forest-2); color: #fff; }
+.sidebar .nav-link.active { background: var(--lag-forest-2); color: #fff; border-left-color: var(--lag-primary); font-weight: 600; }
+.sidebar .nav-link .badge { margin-left: auto; }
+.sidebar-footer { margin-top: auto; padding: 1rem 1.25rem; font-size: .75rem; color: #7d8dab; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.topbar {
+  background: #fff; border-bottom: 1px solid var(--lag-border); height: 60px;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 1.75rem;
+  position: sticky; top: 0; z-index: 20;
+}
+.topbar .breadcrumb { margin: 0; font-size: .85rem; }
+.user-chip { display: flex; align-items: center; gap: .65rem; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: #e2f4ea; color: var(--lag-primary-dark);
+  display: grid; place-items: center; font-weight: 700; font-size: .8rem; flex-shrink: 0;
+}
+.avatar-sm { width: 26px; height: 26px; font-size: .68rem; }
+.user-chip .name { font-weight: 600; line-height: 1.1; }
+.user-chip .role { font-size: .75rem; color: var(--lag-muted); }
+
+.content { padding: 1.75rem; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.page-head h1 { font-size: 1.45rem; font-weight: 700; margin: 0; }
+.page-head p { margin: .25rem 0 0; color: var(--lag-muted); }
+
+/* ---------- Cartes ---------- */
+.card { border: 1px solid var(--lag-border); border-radius: 10px; box-shadow: 0 1px 2px rgba(22, 35, 59, .04); }
+.card-header { background: #fff; border-bottom: 1px solid var(--lag-border); font-weight: 600; padding: .85rem 1.15rem; }
+.card-body { padding: 1.15rem; }
+
+.kpi { display: flex; align-items: center; gap: 1rem; }
+.kpi-icon { width: 46px; height: 46px; border-radius: 10px; display: grid; place-items: center; font-size: 1.3rem; }
+.kpi-value { font-size: 1.75rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.kpi-label { color: var(--lag-muted); font-size: .85rem; margin-top: .2rem; }
+.tone-green { background: #e2f4ea; color: #1e7a46; }
+.tone-amber { background: #fdf1dc; color: #9a6206; }
+.tone-red   { background: #fbe4e4; color: #b42323; }
+.tone-violet{ background: #ece7fb; color: #5a3fb0; }
+
+/* ---------- Tableaux ---------- */
+.table { --bs-table-bg: transparent; margin: 0; }
+.table > thead th {
+  font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--lag-muted);
+  font-weight: 600; background: #f8f9fc; border-bottom-width: 1px; white-space: nowrap;
+}
+.table td, .table th { padding: .7rem .9rem; vertical-align: middle; }
+.table td.tabular, .table td.text-end { white-space: nowrap; }
+.table-hover > tbody > tr:hover > * { --bs-table-bg-state: #f1f8f3; }
+
+/* ---------- Badges de statut ---------- */
+.statut { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .6rem; border-radius: 999px;
+  font-size: .76rem; font-weight: 600; white-space: nowrap; }
+.statut::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.statut-actif, .statut-active   { background: #e2f4ea; color: #237846; }
+.statut-backlog                 { background: #eef0f4; color: #4f5a70; }
+.statut-prete                   { background: #e3effc; color: #1f5fa8; }
+.statut-en-cours                { background: #fdf1dc; color: #9a6206; }
+.statut-en-attente              { background: #fdf1dc; color: #9a6206; }
+.statut-en-revision             { background: #ece7fb; color: #5a3fb0; }
+.statut-terminee, .statut-complete, .statut-approuvee { background: #e2f4ea; color: #1e7a46; }
+.statut-brouillon               { background: #eef0f4; color: #4f5a70; }
+.statut-soumise                 { background: #e2f4ea; color: #237846; }
+.statut-rejetee, .statut-retard { background: #fbe4e4; color: #b42323; }
+
+.role-badge { font-size: .72rem; font-weight: 600; padding: .2rem .55rem; border-radius: 6px; }
+.role-admin { background: #fbe4e4; color: #b42323; }
+.role-gestionnaire { background: #e2f4ea; color: #237846; }
+.role-employe { background: #e2f4ea; color: #1e7a46; }
+
+/* ---------- Progression ---------- */
+.progress { height: 8px; background: #e8ecf3; border-radius: 99px; }
+.progress-bar { background: var(--lag-primary); }
+.progress-bar.depasse { background: #c93636; }
+
+/* ---------- Arborescence des tâches ---------- */
+.tree-row td:first-child { padding-left: calc(.9rem + var(--niveau, 0) * 1.6rem); }
+.tree-row .tree-toggle { color: var(--lag-muted); margin-right: .25rem; }
+.tree-row[data-niveau="0"] .nom-tache { font-weight: 600; }
+.tache-fermee { color: var(--lag-muted); }
+.tache-fermee .nom-tache { text-decoration: line-through; text-decoration-color: #b3bccc; }
+
+/* ---------- Feuille de temps ---------- */
+.feuille th, .feuille td { text-align: center; }
+.feuille th:first-child, .feuille td:first-child { text-align: left; min-width: 240px; }
+.feuille .jour small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.feuille .weekend { background: #f8f9fc; }
+.feuille input.heures {
+  width: 64px; margin: 0 auto; text-align: center; padding: .3rem .25rem; font-variant-numeric: tabular-nums;
+}
+.feuille input.heures.is-invalid { background-image: none; padding-right: .25rem; background-color: #fdeeee; }
+.feuille input.heures:disabled { background: transparent; border-color: transparent; color: var(--lag-text); opacity: 1; }
+.feuille tfoot td { font-weight: 700; background: #f8f9fc; font-variant-numeric: tabular-nums; }
+.feuille td.total-ligne { font-weight: 700; font-variant-numeric: tabular-nums; }
+.feuille .depassement { color: #b42323; }
+.feuille tfoot td.depassement { background: #fbe4e4; }
+
+/* ---------- Kanban ---------- */
+.kanban { display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); gap: 1rem; overflow-x: auto; padding-bottom: .5rem; }
+.kanban-col { background: #e9f1eb; border-radius: 10px; padding: .75rem; min-height: 420px; display: flex; flex-direction: column; }
+.kanban-col h2 { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700;
+  display: flex; justify-content: space-between; align-items: center; margin: .15rem .25rem .75rem; color: #3b4660; }
+.kanban-col h2 .count { background: #fff; border-radius: 99px; padding: .05rem .55rem; font-size: .75rem; }
+.kanban-list { flex: 1; display: flex; flex-direction: column; gap: .6rem; min-height: 60px; }
+.kanban-card { background: #fff; border: 1px solid var(--lag-border); border-radius: 8px; padding: .7rem .8rem; cursor: grab;
+  border-left: 4px solid var(--col-color, var(--lag-primary)); }
+.kanban-card:active { cursor: grabbing; }
+.kanban-card .titre { font-weight: 600; font-size: .9rem; }
+.kanban-card .meta { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; font-size: .78rem; color: var(--lag-muted); }
+.kanban-ghost { opacity: .45; }
+.col-active  { --col-color: var(--lag-primary); }
+.col-attente { --col-color: #d48b0b; }
+.col-revision{ --col-color: #6e4fd0; }
+.col-terminee{ --col-color: #2f9a5d; }
+
+/* ---------- Connexion ---------- */
+.login-page { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.login-side { background: var(--lag-forest); color: #c9d3e6; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; }
+.login-side h2 { color: #fff; font-size: 1.9rem; font-weight: 700; max-width: 26rem; line-height: 1.25; }
+.login-side ul { list-style: none; padding: 0; margin: 2rem 0 0; display: grid; gap: .9rem; }
+.login-side li { display: flex; gap: .75rem; align-items: flex-start; }
+.login-side li i { color: #68c58b; font-size: 1.1rem; }
+.login-form { display: grid; place-items: center; padding: 2rem; background: #fff; }
+.login-form form { width: 100%; max-width: 380px; }
+
+/* ---------- Divers ---------- */
+.empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--lag-muted); }
+.empty-state i { font-size: 2rem; display: block; margin-bottom: .5rem; }
+.legende-chiffres { font-size: .8rem; color: var(--lag-muted); }
+.form-label { font-weight: 600; font-size: .86rem; }
+.form-text { font-size: .8rem; }
+.lecture-seule { background: #f8f9fc; }
+
+@media (max-width: 992px) {
+  .sidebar { position: fixed; left: calc(-1 * var(--sidebar-w)); z-index: 40; transition: left .2s; }
+  .sidebar.ouvert { left: 0; }
+  .topbar { padding: 0 1rem; }
+  .content { padding: 1rem; }
+  .login-page { grid-template-columns: 1fr; }
+  .login-side { display: none; }
+  .feuille th:first-child, .feuille td:first-child { min-width: 170px; }
+}
+@media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
+
+/* Prototype : sélecteur de vue dans la barre du haut */
+.proto-vues .btn { font-size: .75rem; }
+@media (max-width: 768px) { .proto-vues { display: none; } }
+
+/* ---------- Sprint 5 : Kanban à 5 colonnes ---------- */
+.kanban-col.col-backlog h2     { color: #4f5a70; }
+.kanban-col.col-prete h2       { color: #1f5fa8; }
+.kanban-col.col-en_cours h2    { color: #9a6206; }
+.kanban-col.col-en_revision h2 { color: #5a3fb0; }
+.kanban-col.col-terminee h2    { color: #1e7a46; }
+.kanban-card .avatar-sm { width: 24px; height: 24px; font-size: .65rem; }
+
+/* ---------- Sprint 5 : feuille de temps en grille ---------- */
+.grille-temps { min-width: 980px; }
+.grille-temps th, .grille-temps td { vertical-align: middle; }
+.grille-temps thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--lag-muted); white-space: nowrap; }
+.grille-temps .col-jour { width: 64px; text-align: center; }
+.grille-temps .col-jour small { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.grille-temps .col-jour.aujourdhui { background: #e9f1eb; }
+.grille-temps .col-total { width: 78px; text-align: right; }
+.grille-temps input.heure { text-align: center; padding: .3rem .2rem; font-variant-numeric: tabular-nums; }
+.grille-temps input.heure:focus { background: #f3faf5; }
+.grille-temps input.heure.invalide { border-color: #c93636; background: #fdf0f0; }
+.grille-temps tfoot td { font-weight: 600; background: #f6f8fa; }
+.grille-temps tfoot td.depasse { color: #b42323; background: #fbe4e4; }
+.grille-temps tr.verrouillee td { background: #fafbfc; color: var(--lag-muted); }
+.grille-temps .code-projet { font-size: .78rem; }
+.pastilles-projets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pastilles-projets .pastille { border: 1px solid var(--lag-border); border-radius: 8px; padding: .35rem .6rem; background: #fff; font-size: .85rem; }

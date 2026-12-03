@@ -1,205 +1,202 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>PRJ-001 – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Détail du projet – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/gestionnaire/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<a class="nav-link" href="/gestionnaire/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<div class="nav-section">Gestion</div>
-<a class="nav-link active" href="/gestionnaire/projets">
-<i class="bi bi-folder2-open"></i> Projets</a>
-<a class="nav-link" href="/gestionnaire/taches">
-<i class="bi bi-list-task"></i> Tâches</a>
-<a class="nav-link" href="/gestionnaire/modeles">
-<i class="bi bi-files"></i> Modèles</a>
-<a class="nav-link" href="/gestionnaire/approbations">
-<i class="bi bi-check2-square"></i> Approbations
-        <span class="badge rounded-pill text-bg-warning">0</span></a>
-<div class="nav-section">Suivi</div>
-<a class="nav-link" href="/gestionnaire/kanban">
-<i class="bi bi-kanban"></i> Tableau Kanban</a>
-<a class="nav-link" href="/gestionnaire/estime-reel">
-<i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">PRJ-001</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
-<span class="d-none d-sm-block">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/gestionnaire/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/gestionnaire/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <div class="nav-section">Gestion</div>
+            <a class="nav-link active" href="/gestionnaire/projets">
+                <i class="bi bi-folder2-open"></i> Projets</a>
+            <a class="nav-link" href="/gestionnaire/taches">
+                <i class="bi bi-list-task"></i> Tâches</a>
+            <a class="nav-link" href="/gestionnaire/modeles">
+                <i class="bi bi-files"></i> Modèles</a>
+            <a class="nav-link" href="/gestionnaire/approbations">
+                <i class="bi bi-check2-square"></i> Approbations</a>
+            <div class="nav-section">Suivi</div>
+            <a class="nav-link" href="/gestionnaire/kanban">
+                <i class="bi bi-kanban"></i> Tableau Kanban</a>
+            <a class="nav-link" href="/gestionnaire/estime-reel">
+                <i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+                        <li class="breadcrumb-item"><a href="/gestionnaire/projets">Projets</a></li>
+                        <li aria-current="page" class="breadcrumb-item active" th:text="${projet.codeProjet}">PRJ-001</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+                    <span class="d-none d-sm-block">
 <span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
 </span>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+            <div class="alert alert-success" th:if="${messageSucces}"><i class="bi bi-check-circle me-1"></i><span th:text="${messageSucces}">Message</span></div>
+            <div class="alert alert-danger" th:if="${messageErreur}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${messageErreur}">Erreur</span></div>
+
+            <div class="page-head">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="tabular text-muted fw-semibold" th:text="${projet.codeProjet}">PRJ-001</span>
+                        <span th:class="${projet.statutProjet.css}" th:text="${projet.statutProjet.libelle}">Actif</span>
+                        <span class="statut statut-retard" th:if="${projet.enRetard}">En retard</span>
+                        <span class="small text-secondary" th:unless="${modifiable}"><i class="bi bi-eye"></i> Lecture seule</span>
+                    </div>
+                    <h1 th:text="${projet.titre}">Projet</h1>
+                    <p th:text="${projet.description}" th:if="${!#strings.isEmpty(projet.description)}">Description</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary" th:href="@{/gestionnaire/kanban(projet=${projet.idProjet})}" th:if="${modifiable}">
+                        <i class="bi bi-kanban me-1"></i>Kanban</a>
+                    <a class="btn btn-outline-secondary" th:href="@{/gestionnaire/estime-reel(projet=${projet.idProjet})}" th:if="${modifiable}">
+                        <i class="bi bi-bar-chart-line me-1"></i>Estimé vs réel</a>
+                    <a class="btn btn-outline-secondary" th:href="@{/gestionnaire/projet-formulaire/{id}(id=${projet.idProjet})}" th:if="${modifiable}">
+                        <i class="bi bi-pencil me-1"></i>Modifier</a>
+                    <button class="btn btn-outline-secondary" data-bs-target="#modalModele" data-bs-toggle="modal" th:if="${modifiable}" type="button">
+                        <i class="bi bi-files me-1"></i>Sauvegarder comme modèle</button>
+                    <th:block th:if="${modifiable}">
+                        <button class="btn btn-outline-danger" data-bs-target="#modalSupprimer" data-bs-toggle="modal" th:if="${projet.peutEtreSupprime()}" title="Supprimer le projet" type="button">
+                            <i class="bi bi-trash"></i></button>
+                        <span class="d-inline-block" tabindex="0" th:unless="${projet.peutEtreSupprime()}" title="Un projet actif ne peut pas être supprimé. Passez-le d'abord en attente ou complété.">
+                            <button class="btn btn-outline-danger" disabled="" type="button"><i class="bi bi-trash"></i></button></span>
+                    </th:block>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
+                    <div class="kpi-label mb-1">Gestionnaire</div>
+                    <div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm" th:text="${projet.gestionnaire.initiales}">SG</span>
+                        <strong th:text="${projet.gestionnaire.nomComplet}">Siba Guilavogui</strong></div>
+                </div></div></div>
+                <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
+                    <div class="kpi-label mb-1">Période (choisie par le gestionnaire)</div>
+                    <div><span class="text-secondary small">Début :</span> <strong class="tabular" th:text="${@fmt.date(projet.dateDebut)}">1 nov. 2026</strong></div>
+                    <div><span class="text-secondary small">Fin :</span> <strong class="tabular" th:text="${@fmt.date(projet.dateEcheance)}">31 mars 2027</strong></div>
+                </div></div></div>
+                <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
+                    <div class="d-flex justify-content-between kpi-label mb-1"><span>Heures réelles / budget</span>
+                        <span class="tabular" th:text="${@fmt.h(heuresReelles)} + ' / ' + ${@fmt.h(budget)} + ' h'">0 / 200 h</span></div>
+                    <div class="progress"><div class="progress-bar" th:classappend="${budgetDepasse} ? 'bg-danger'"
+                                               th:style="'width:' + ${pourcentageBudget > 100 ? 100 : pourcentageBudget} + '%'"></div></div>
+                    <div class="small mt-1" th:classappend="${budgetDepasse} ? 'text-danger fw-semibold'"
+                         th:text="${pourcentageBudget} + ' % du budget consommé'">0 %</div>
+                </div></div></div>
+                <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
+                    <div class="d-flex justify-content-between kpi-label mb-1"><span>Avancement</span>
+                        <span class="tabular" th:text="${avancement} + ' %'">0 %</span></div>
+                    <div class="progress"><div class="progress-bar bg-success" th:style="'width:' + ${avancement} + '%'"></div></div>
+                    <div class="small text-muted mt-1" th:text="${nbTerminees} + ' tâche(s) sur ' + ${lignes.size()} + ' dans Done'">Part des tâches terminées</div>
+                </div></div></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Tâches et sous-tâches</span>
+                    <a class="btn btn-sm btn-primary" th:href="@{/gestionnaire/tache-formulaire(projet=${projet.idProjet})}" th:if="${modifiable}">
+                        <i class="bi bi-plus-lg me-1"></i>Nouvelle tâche</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Tâche / sous-tâche</th><th>Assignée à</th><th>Statut</th>
+                            <th class="text-end">Estimé</th><th class="text-end">Réel</th><th class="text-end">Écart</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="l : ${lignes}">
+                            <td>
+                                <span th:style="'display:inline-block;width:' + ${l.niveau * 22} + 'px'"></span>
+                                <i class="bi bi-arrow-return-right text-secondary me-1" th:if="${l.niveau > 0}"></i>
+                                <span th:classappend="${l.niveau == 0} ? 'fw-semibold'" th:text="${l.tache.nomTache}">Tâche</span>
+                            </td>
+                            <td><span class="d-inline-flex gap-1">
+                                <span class="avatar avatar-sm" th:each="a : ${l.tache.affectations}" th:text="${a.employe.initiales}" th:title="${a.employe.nomComplet}">AB</span>
+                                <span class="small text-secondary" th:if="${#lists.isEmpty(l.tache.affectations)}">—</span></span></td>
+                            <td><span th:class="${l.tache.statutTache.css}" th:text="${l.tache.statutTache.libelle}">Backlog</span></td>
+                            <td class="text-end tabular" th:text="${@fmt.h(l.estime)} + ' h'">0 h</td>
+                            <td class="text-end tabular fw-semibold" th:text="${@fmt.h(l.reel)} + ' h'">0 h</td>
+                            <td class="text-end tabular" th:classappend="${l.depasse} ? 'text-danger fw-semibold'" th:text="${@fmt.ecart(l.ecart)} + ' h'">0 h</td>
+                            <td class="text-end text-nowrap">
+                                <th:block th:if="${modifiable}">
+                                    <a class="btn btn-sm btn-light" th:href="@{/gestionnaire/tache-formulaire(projet=${projet.idProjet}, parent=${l.tache.idTache})}" title="Ajouter une sous-tâche"><i class="bi bi-node-plus"></i></a>
+                                    <a class="btn btn-sm btn-light" th:href="@{/gestionnaire/tache-formulaire/{id}(id=${l.tache.idTache})}" title="Modifier la tâche"><i class="bi bi-pencil"></i></a>
+                                </th:block>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(lignes)}"><td class="empty-state" colspan="7"><i class="bi bi-list-task"></i>Aucune tâche dans ce projet.</td></tr>
+                        </tbody>
+                        <tfoot th:if="${!#lists.isEmpty(lignes)}"><tr class="table-light">
+                            <td colspan="3" class="fw-semibold">Total du projet <span class="small text-secondary fw-normal">(tâches principales)</span></td>
+                            <td class="text-end tabular fw-semibold" th:text="${@fmt.h(estimeTaches)} + ' h'">0 h</td>
+                            <td class="text-end tabular fw-semibold" th:text="${@fmt.h(heuresReelles)} + ' h'">0 h</td>
+                            <td class="text-end tabular fw-semibold" th:classappend="${ecart.signum() > 0} ? 'text-danger'" th:text="${@fmt.ecart(ecart)} + ' h'">0 h</td>
+                            <td></td>
+                        </tr></tfoot>
+                    </table>
+                </div>
+            </div>
+            <p class="legende-chiffres mt-2">Réel = heures déclarées dans les feuilles de temps, sur la tâche et toutes ses sous-tâches. Écart = réel − estimé.</p>
+        </main>
+    </div>
 </div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
+<div aria-hidden="true" aria-labelledby="titreModele" class="modal fade" id="modalModele" tabindex="-1" th:if="${modifiable}">
+    <div class="modal-dialog"><form class="modal-content" method="post" th:action="@{/gestionnaire/projets/{id}/modele(id=${projet.idProjet})}">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="titreModele">Sauvegarder comme modèle</h2>
+            <button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+        <div class="modal-body">
+            <p>Les tâches, sous-tâches et heures estimées seront copiées dans un modèle réutilisable. Les employés assignés et les heures saisies ne sont pas copiés.</p>
+            <label class="form-label" for="nomModele">Nom du modèle</label>
+            <input class="form-control" id="nomModele" maxlength="100" name="nomModele" th:value="${projet.titre}"/>
+        </div>
+        <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-files me-1"></i>Créer le modèle</button></div>
+    </form></div>
 </div>
-</header>
-<main class="content">
-<div class="page-head">
-<div>
-<div class="d-flex align-items-center gap-2 mb-1">
-<span class="tabular text-muted fw-semibold">PRJ-001</span>
-<span class="statut statut-actif">Actif</span>
-</div>
-<h1>Migration informatique</h1>
-<p>Migration des serveurs de fichiers et de la messagerie vers l’infonuagique.</p>
-</div>
-<div class="d-flex flex-wrap gap-2">
-<a class="btn btn-outline-secondary" href="/gestionnaire/kanban"><i class="bi bi-kanban me-1"></i>Kanban</a>
-<a class="btn btn-outline-secondary" href="/gestionnaire/projets"><i class="bi bi-pencil me-1"></i>Modifier</a>
-<button class="btn btn-outline-secondary" data-bs-target="#modalModele" data-bs-toggle="modal" type="button">
-<i class="bi bi-files me-1"></i>Sauvegarder comme modèle</button>
-<span class="d-inline-block" tabindex="0" title="Un projet actif ne peut pas être supprimé. Passez-le d’abord en attente ou complété.">
-<button class="btn btn-outline-danger" data-bs-target="#modalSupprimer" data-bs-toggle="modal" disabled="" type="button"><i class="bi bi-trash"></i></button>
-</span>
-</div>
-</div>
-<div class="row g-3 mb-4">
-<div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
-<div class="kpi-label mb-1">Gestionnaire</div>
-<div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm">IB</span>
-<strong>Ibrahima Diallo</strong></div>
-</div></div></div>
-<div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
-<div class="kpi-label mb-1">Période</div>
-<strong class="tabular">2026-11-15 → 2027-05-30</strong>
-</div></div></div>
-<div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
-<div class="d-flex justify-content-between kpi-label mb-1"><span>Heures réelles / budget</span>
-<span class="tabular">142 / 320 h</span></div>
-<div class="progress"><div class="progress-bar" style="width:44%"></div></div>
-<div class="small mt-1">44 % du budget consommé</div>
-</div></div></div>
-<div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
-<div class="d-flex justify-content-between kpi-label mb-1"><span>Avancement</span>
-<span class="tabular">60 %</span></div>
-<div class="progress"><div class="progress-bar bg-success" style="width:60%"></div></div>
-<div class="small text-muted mt-1">Part des tâches terminées</div>
-</div></div></div>
-</div>
-<div class="card">
-<div class="card-header d-flex justify-content-between align-items-center">
-<span>Tâches et sous-tâches</span>
-<a class="btn btn-sm btn-primary" href="/gestionnaire/projets"><i class="bi bi-plus-lg me-1"></i>Nouvelle tâche</a>
-</div>
-<div class="table-responsive">
-<table class="table table-hover">
-<thead><tr><th>Tâche / sous-tâche</th><th>Assignée à</th><th>Statut</th>
-<th class="text-end">Estimé</th><th class="text-end">Réel</th><th></th></tr></thead>
-<tbody>
-<tr class="tree-row" data-niveau="0" style="--niveau:0">
-<td><i class="bi bi-folder2 tree-toggle"></i>
-<span class="nom-tache">T1 – Analyse et conception</span></td>
-<td><span class="d-inline-flex gap-1">
-<span class="avatar avatar-sm">AB</span></span></td>
-<td>
-<form action="/gestionnaire/projet-detail" method="get">
-<select aria-label="Statut de la tâche" class="form-select form-select-sm w-auto" data-auto-submit="" name="statut">
-<option value="ACTIVE">Active</option>
-<option value="EN_ATTENTE">En attente</option>
-<option value="EN_REVISION">En révision</option>
-<option value="TERMINEE">Terminée / fermée</option>
-</select>
-</form>
-</td>
-<td class="text-end tabular">40 h</td>
-<td class="text-end tabular">38 h</td>
-<td class="text-end text-nowrap">
-<a class="btn btn-sm btn-light" href="/gestionnaire/projets" title="Ajouter une sous-tâche"><i class="bi bi-node-plus"></i></a>
-<a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail" title="Modifier la tâche"><i class="bi bi-pencil"></i></a>
-</td>
-</tr>
-<tr class="tree-row" data-niveau="1" style="--niveau:1">
-<td><i class="bi bi-arrow-return-right tree-toggle"></i><span class="nom-tache">T1.1 – Collecte des données</span></td>
-<td><span class="avatar avatar-sm">AB</span></td>
-<td><select class="form-select form-select-sm w-auto"><option>Terminée / fermée</option></select></td>
-<td class="text-end tabular">16 h</td><td class="text-end tabular">14 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
-<tr class="tree-row" data-niveau="1" style="--niveau:1">
-<td><i class="bi bi-arrow-return-right tree-toggle"></i><span class="nom-tache">T1.2 – Conception de l’architecture</span></td>
-<td><span class="d-inline-flex gap-1"><span class="avatar avatar-sm">SG</span><span class="avatar avatar-sm">AD</span></span></td>
-<td><select class="form-select form-select-sm w-auto"><option>En révision</option></select></td>
-<td class="text-end tabular">24 h</td><td class="text-end tabular">24 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
-<tr class="tree-row" data-niveau="0" style="--niveau:0">
-<td><i class="bi bi-folder2 tree-toggle"></i><span class="nom-tache">T2 – Développement</span></td>
-<td><span class="d-inline-flex gap-1"><span class="avatar avatar-sm">IB</span><span class="avatar avatar-sm">SG</span></span></td>
-<td><select class="form-select form-select-sm w-auto"><option>Active</option></select></td>
-<td class="text-end tabular">160 h</td><td class="text-end tabular">78 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
-<tr class="tree-row" data-niveau="1" style="--niveau:1">
-<td><i class="bi bi-arrow-return-right tree-toggle"></i><span class="nom-tache">T2.1 – Développement backend</span></td>
-<td><span class="avatar avatar-sm">IB</span></td>
-<td><select class="form-select form-select-sm w-auto"><option>Active</option></select></td>
-<td class="text-end tabular">80 h</td><td class="text-end tabular text-danger fw-semibold">86 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
-<tr class="tree-row" data-niveau="2" style="--niveau:2">
-<td><i class="bi bi-arrow-return-right tree-toggle"></i><span class="nom-tache">T2.1.1 – Couche d’accès aux données</span></td>
-<td><span class="avatar avatar-sm">AD</span></td>
-<td><select class="form-select form-select-sm w-auto"><option>En attente</option></select></td>
-<td class="text-end tabular">20 h</td><td class="text-end tabular">6 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
-</tbody>
-</table>
-</div>
-</div>
-<p class="legende-chiffres mt-2">Une tâche terminée ou fermée est barrée : plus aucune heure ne peut y être saisie.</p>
-</main>
-</div>
-</div>
-<div aria-hidden="true" aria-labelledby="titreModele" class="modal fade" id="modalModele" tabindex="-1">
-<div class="modal-dialog"><form action="/gestionnaire/projets" class="modal-content" method="get">
-<div class="modal-header"><h2 class="modal-title fs-5" id="titreModele">Sauvegarder comme modèle</h2>
-<button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
-<div class="modal-body">
-<p>La structure complète des tâches et leurs heures estimées seront copiées dans un nouveau modèle. Les heures saisies et les affectations ne sont pas copiées.</p>
-<label class="form-label" for="codeModele">Code du modèle *</label>
-<input class="form-control tabular" id="codeModele" maxlength="20" name="code" placeholder="MOD-MIGRATION" required=""/>
-</div>
-<div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
-<button class="btn btn-primary" type="submit">Créer le modèle</button></div>
-</form></div>
-</div>
-<div aria-hidden="true" aria-labelledby="titreSuppr" class="modal fade" id="modalSupprimer" tabindex="-1">
-<div class="modal-dialog"><form action="/gestionnaire/projets" class="modal-content" method="get">
-<div class="modal-header"><h2 class="modal-title fs-5" id="titreSuppr">Supprimer le projet</h2>
-<button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
-<div class="modal-body"><p class="mb-0">Le projet <strong>PRJ-001</strong> et toutes ses tâches seront supprimés définitivement.</p></div>
-<div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
-<button class="btn btn-danger" type="submit">Supprimer</button></div>
-</form></div>
+<div aria-hidden="true" aria-labelledby="titreSupprimer" class="modal fade" id="modalSupprimer" tabindex="-1" th:if="${modifiable}">
+    <div class="modal-dialog"><form class="modal-content" method="post" th:action="@{/gestionnaire/projets/{id}/supprimer(id=${projet.idProjet})}">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="titreSupprimer">Supprimer le projet</h2>
+            <button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+        <div class="modal-body">
+            <p class="mb-0">Le projet <strong th:text="${projet.codeProjet}">PRJ-001</strong>, ses tâches et toutes les heures saisies dessus seront supprimés définitivement.</p>
+        </div>
+        <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
+            <button class="btn btn-danger" type="submit"><i class="bi bi-trash me-1"></i>Supprimer définitivement</button></div>
+    </form></div>
 </div>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
+
 </body>
 </html>

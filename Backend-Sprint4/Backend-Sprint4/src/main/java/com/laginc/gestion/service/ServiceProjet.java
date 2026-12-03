@@ -1,15 +1,23 @@
 package com.laginc.gestion.service;
 
+import com.laginc.gestion.depot.FeuilleTempsDepot;
 import com.laginc.gestion.depot.ProjetDepot;
+import com.laginc.gestion.depot.TacheDepot;
 import com.laginc.gestion.depot.UtilisateurDepot;
 import com.laginc.gestion.modele.Projet;
+import com.laginc.gestion.modele.StatutTache;
+import com.laginc.gestion.modele.Tache;
 import com.laginc.gestion.modele.StatutProjet;
 import com.laginc.gestion.modele.Utilisateur;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,10 +31,17 @@ public class ServiceProjet {
 
     private final ProjetDepot depot;
     private final UtilisateurDepot utilisateurs;
+    private final TacheDepot tacheDepot;
+    private final FeuilleTempsDepot feuilles;
+    private final ServiceTache taches;
 
-    public ServiceProjet(ProjetDepot depot, UtilisateurDepot utilisateurs) {
+    public ServiceProjet(ProjetDepot depot, UtilisateurDepot utilisateurs, TacheDepot tacheDepot,
+                         FeuilleTempsDepot feuilles, ServiceTache taches) {
         this.depot = depot;
         this.utilisateurs = utilisateurs;
+        this.tacheDepot = tacheDepot;
+        this.feuilles = feuilles;
+        this.taches = taches;
     }
 
     // ------------------------------------------------------------------ lecture
@@ -120,7 +135,109 @@ public class ServiceProjet {
                     + "Passez-le en attente ou complété d'abord.");
         }
         String code = p.getCodeProjet();
+        supprimerAvecContenu(p);
+        return code;
+    }
+
+    // ------------------------------------------------------------------ modèles (US-14, 15, 16)
+
+    @Transactional(readOnly = true)
+    public List<Projet> modeles() {
+        return depot.findByEstTemplateTrueOrderByTitreAsc();
+    }
+
+    /** US-14 : copie le projet et son arbre de tâches dans un nouveau modèle. */
+    @Transactional
+    public Projet sauvegarderCommeModele(Long idProjet, String nomModele, Long idConnecte) {
+        Projet source = trouver(idProjet);
+        verifierProprietaire(source, idConnecte);
+        if (source.isEstTemplate()) {
+            throw new RegleException("Ce projet est déjà un modèle.");
+        }
+        String nom = texte(nomModele).isEmpty() ? source.getTitre() : texte(nomModele);
+        if (nom.length() > 100) {
+            throw new RegleException("Le nom du modèle ne doit pas dépasser 100 caractères.");
+        }
+
+        Projet modele = new Projet();
+        modele.setCodeProjet(codeModeleLibre());
+        modele.setTitre(nom);
+        modele.setDescription(source.getDescription());
+        modele.setHeuresEstimeesTotales(source.getHeuresEstimeesTotales());
+        modele.setStatutProjet(StatutProjet.EN_ATTENTE);
+        modele.setEstTemplate(true);
+        modele.setGestionnaire(source.getGestionnaire());
+        modele = depot.saveAndFlush(modele);
+        copierTaches(source, modele);
+        return modele;
+    }
+
+    /** US-15 : nouveau projet à partir d'un modèle ; le modèle lui-même n'est pas modifié. */
+    @Transactional
+    public Projet creerDepuisModele(Long idModele, FormulaireProjet f, Long idConnecte) {
+        Projet modele = trouver(idModele);
+        if (!modele.isEstTemplate()) {
+            throw new RegleException("Ce projet n'est pas un modèle.");
+        }
+        Projet projet = creer(f, idConnecte);
+        copierTaches(modele, projet);
+        return projet;
+    }
+
+    /** US-16 : suppression d'un modèle, seulement si le code tapé correspond (confirmation explicite). */
+    @Transactional
+    public String supprimerModele(Long idModele, String confirmation, Long idConnecte) {
+        Projet modele = trouver(idModele);
+        if (!modele.isEstTemplate()) {
+            throw new RegleException("Ce projet n'est pas un modèle.");
+        }
+        if (!modele.estGerePar(idConnecte)) {
+            throw new RegleException("Vous ne pouvez supprimer que vos propres modèles.");
+        }
+        if (!modele.getCodeProjet().equalsIgnoreCase(texte(confirmation))) {
+            throw new RegleException("Le code tapé ne correspond pas au code du modèle : rien n'a été supprimé.");
+        }
+        String titre = modele.getTitre();
+        supprimerAvecContenu(modele);
+        return titre;
+    }
+
+    /** Copie l'arbre des tâches (noms, descriptions, heures estimées), sans affectations ni heures saisies. */
+    private void copierTaches(Projet source, Projet cible) {
+        Map<Long, Tache> copies = new HashMap<>();
+        for (Tache t : taches.tachesDuProjet(source.getIdProjet())) {   // les parentes avant leurs sous-tâches
+            Tache copie = new Tache();
+            copie.setProjet(cible);
+            copie.setNomTache(t.getNomTache());
+            copie.setDescription(t.getDescription());
+            copie.setHeuresEstimees(t.getHeuresEstimees());
+            copie.setStatutTache(StatutTache.BACKLOG);
+            copie.setTacheParente(t.getTacheParente() == null ? null : copies.get(t.getTacheParente().getIdTache()));
+            copies.put(t.getIdTache(), tacheDepot.save(copie));
+        }
+        tacheDepot.flush();
+    }
+
+    /** Supprime un projet avec ses feuilles de temps, ses tâches (les plus profondes d'abord) et leurs affectations. */
+    private void supprimerAvecContenu(Projet p) {
+        feuilles.deleteAll(feuilles.findByProjetIdProjet(p.getIdProjet()));
+        feuilles.flush();
+        List<Tache> ordre = new ArrayList<>(taches.tachesDuProjet(p.getIdProjet()));
+        Collections.reverse(ordre);
+        for (Tache t : ordre) {
+            tacheDepot.delete(t);
+            tacheDepot.flush();
+        }
         depot.delete(p);
+        depot.flush();
+    }
+
+    private String codeModeleLibre() {
+        int n = depot.findByEstTemplateTrueOrderByTitreAsc().size() + 1;
+        String code;
+        do {
+            code = String.format("MOD-%03d", n++);
+        } while (depot.existsByCodeProjetIgnoreCase(code));
         return code;
     }
 

@@ -5,7 +5,15 @@ import com.laginc.gestion.modele.StatutProjet;
 import com.laginc.gestion.securite.DetailsUtilisateur;
 import com.laginc.gestion.service.FormulaireProjet;
 import com.laginc.gestion.service.RegleException;
+import com.laginc.gestion.service.LigneTache;
+import com.laginc.gestion.service.ServiceFeuilleTemps;
 import com.laginc.gestion.service.ServiceProjet;
+import com.laginc.gestion.service.ServiceTache;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,9 +33,13 @@ public class ControleurProjet {
     private static final String LISTE = "redirect:/gestionnaire/projets";
 
     private final ServiceProjet service;
+    private final ServiceTache taches;
+    private final ServiceFeuilleTemps temps;
 
-    public ControleurProjet(ServiceProjet service) {
+    public ControleurProjet(ServiceProjet service, ServiceTache taches, ServiceFeuilleTemps temps) {
         this.service = service;
+        this.taches = taches;
+        this.temps = temps;
     }
 
     @GetMapping("/projets")
@@ -37,11 +49,113 @@ public class ControleurProjet {
                         @AuthenticationPrincipal DetailsUtilisateur connecte,
                         Model model) {
         boolean seulementLesMiens = Boolean.TRUE.equals(mesProjets);
-        model.addAttribute("projets", service.lister(q, statut, seulementLesMiens, connecte.getId()));
+        List<Projet> projets = service.lister(q, statut, seulementLesMiens, connecte.getId());
+        Map<Long, BigDecimal> heuresReelles = new HashMap<>();
+        projets.forEach(p -> heuresReelles.put(p.getIdProjet(), temps.heuresReellesProjet(p.getIdProjet())));
+        model.addAttribute("projets", projets);
+        model.addAttribute("heuresReelles", heuresReelles);
         model.addAttribute("q", q);
         model.addAttribute("statut", statut);
         model.addAttribute("mesProjets", seulementLesMiens);
         return "gestionnaire/projets";
+    }
+
+    /**
+     * Détail d'un projet : dates choisies par le gestionnaire, heures estimées et réelles,
+     * arbre des tâches. Tout gestionnaire peut le consulter ; seul le responsable peut le modifier (US-05).
+     */
+    @GetMapping("/projets/{id}")
+    public String detail(@PathVariable("id") Long id,
+                         @AuthenticationPrincipal DetailsUtilisateur connecte,
+                         Model model,
+                         RedirectAttributes redirection) {
+        Projet p;
+        try {
+            p = service.trouver(id);
+        } catch (RegleException e) {
+            redirection.addFlashAttribute("messageErreur", e.getMessage());
+            return LISTE;
+        }
+        if (p.isEstTemplate()) {
+            return "redirect:/gestionnaire/modeles";
+        }
+        preparerSuivi(p, model);
+        model.addAttribute("modifiable", p.estGerePar(connecte.getId()));
+        return "gestionnaire/projet-detail";
+    }
+
+    /** US-12 : heures estimées et réelles par tâche, avec le graphique. */
+    @GetMapping("/estime-reel")
+    public String estimeReel(@RequestParam(name = "projet", required = false) Long idProjet,
+                             @AuthenticationPrincipal DetailsUtilisateur connecte,
+                             Model model) {
+        List<Projet> mesProjets = service.mesProjets(connecte.getId());
+        model.addAttribute("mesProjets", mesProjets);
+        Projet p = mesProjets.stream().filter(x -> x.getIdProjet().equals(idProjet)).findFirst()
+                .orElse(mesProjets.isEmpty() ? null : mesProjets.get(0));
+        model.addAttribute("projet", p);
+        List<Map<String, Object>> graphique = new java.util.ArrayList<>();
+        if (p != null) {
+            preparerSuivi(p, model);
+            @SuppressWarnings("unchecked")
+            List<LigneTache> lignes = (List<LigneTache>) model.getAttribute("lignes");
+            for (LigneTache l : lignes) {
+                Map<String, Object> point = new java.util.LinkedHashMap<>();
+                point.put("nom", "  ".repeat(l.getNiveau()) + l.getTache().getNomTache());
+                point.put("estime", l.getEstime().doubleValue());
+                point.put("reel", l.getReel().doubleValue());
+                graphique.add(point);
+            }
+        }
+        model.addAttribute("graphique", graphique);
+        return "gestionnaire/estime-reel";
+    }
+
+    /** US-14 : sauvegarder ce projet comme modèle. */
+    @PostMapping("/projets/{id}/modele")
+    public String sauvegarderModele(@PathVariable("id") Long id,
+                                    @RequestParam(name = "nomModele", required = false) String nomModele,
+                                    @AuthenticationPrincipal DetailsUtilisateur connecte,
+                                    RedirectAttributes redirection) {
+        try {
+            Projet modele = service.sauvegarderCommeModele(id, nomModele, connecte.getId());
+            redirection.addFlashAttribute("messageSucces",
+                    "Le modèle « " + modele.getTitre() + " » (" + modele.getCodeProjet() + ") a été créé.");
+            return "redirect:/gestionnaire/modeles";
+        } catch (RegleException e) {
+            redirection.addFlashAttribute("messageErreur", e.getMessage());
+            return "redirect:/gestionnaire/projets/" + id;
+        }
+    }
+
+    /** Chiffres communs au détail du projet et à la page « Estimé vs réel ». */
+    private void preparerSuivi(Projet p, Model model) {
+        List<LigneTache> lignes = taches.arbre(p.getIdProjet());
+        BigDecimal reel = temps.heuresReellesProjet(p.getIdProjet());
+        BigDecimal estime = lignes.stream()
+                .filter(l -> l.getNiveau() == 0)
+                .map(LigneTache::getEstime)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal budget = p.getHeuresEstimeesTotales() == null ? BigDecimal.ZERO : p.getHeuresEstimeesTotales();
+        long terminees = lignes.stream().filter(l -> l.getTache().isTerminee()).count();
+
+        model.addAttribute("projet", p);
+        model.addAttribute("lignes", lignes);
+        model.addAttribute("heuresReelles", reel);
+        model.addAttribute("estimeTaches", estime);
+        model.addAttribute("budget", budget);
+        model.addAttribute("ecart", reel.subtract(estime));
+        model.addAttribute("pourcentageBudget", pourcentage(reel, budget));
+        model.addAttribute("budgetDepasse", budget.signum() > 0 && reel.compareTo(budget) > 0);
+        model.addAttribute("avancement", lignes.isEmpty() ? 0 : Math.round(terminees * 100.0 / lignes.size()));
+        model.addAttribute("nbTerminees", terminees);
+    }
+
+    private static int pourcentage(BigDecimal partie, BigDecimal tout) {
+        if (tout.signum() == 0) {
+            return 0;
+        }
+        return partie.multiply(BigDecimal.valueOf(100)).divide(tout, 0, RoundingMode.HALF_UP).intValue();
     }
 
     /** Formulaire vide. */

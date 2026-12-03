@@ -1,6 +1,7 @@
 package com.laginc.gestion.service;
 
 import com.laginc.gestion.depot.ProjetDepot;
+import com.laginc.gestion.depot.SaisieTempsDepot;
 import com.laginc.gestion.depot.TacheDepot;
 import com.laginc.gestion.depot.UtilisateurDepot;
 import com.laginc.gestion.modele.Affectation;
@@ -11,8 +12,10 @@ import com.laginc.gestion.modele.Utilisateur;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,11 +29,14 @@ public class ServiceTache {
     private final TacheDepot depot;
     private final ProjetDepot projets;
     private final UtilisateurDepot utilisateurs;
+    private final SaisieTempsDepot saisies;
 
-    public ServiceTache(TacheDepot depot, ProjetDepot projets, UtilisateurDepot utilisateurs) {
+    public ServiceTache(TacheDepot depot, ProjetDepot projets, UtilisateurDepot utilisateurs,
+                        SaisieTempsDepot saisies) {
         this.depot = depot;
         this.projets = projets;
         this.utilisateurs = utilisateurs;
+        this.saisies = saisies;
     }
 
     // ------------------------------------------------------------------ lecture
@@ -79,6 +85,37 @@ public class ServiceTache {
         return ordonnees;
     }
 
+    /**
+     * US-11, US-12 : tâches d'un projet rangées en arbre, avec l'estimé et le réel.
+     * Le réel d'une tâche additionne ses propres heures et celles de toute sa descendance.
+     */
+    @Transactional(readOnly = true)
+    public List<LigneTache> arbre(Long idProjet) {
+        Map<Long, BigDecimal> propres = new HashMap<>();
+        for (Object[] ligne : saisies.heuresParTacheDuProjet(idProjet)) {
+            propres.put(((Number) ligne[0]).longValue(), (BigDecimal) ligne[1]);
+        }
+        Map<Long, BigDecimal> cumul = new HashMap<>();
+        List<LigneTache> lignes = new ArrayList<>();
+        for (Tache t : tachesDuProjet(idProjet)) {
+            lignes.add(new LigneTache(t, reelCumule(t, propres, cumul)));
+        }
+        return lignes;
+    }
+
+    private BigDecimal reelCumule(Tache t, Map<Long, BigDecimal> propres, Map<Long, BigDecimal> cumul) {
+        BigDecimal deja = cumul.get(t.getIdTache());
+        if (deja != null) {
+            return deja;
+        }
+        BigDecimal total = propres.getOrDefault(t.getIdTache(), BigDecimal.ZERO);
+        for (Tache enfant : t.getSousTaches()) {
+            total = total.add(reelCumule(enfant, propres, cumul));
+        }
+        cumul.put(t.getIdTache(), total);
+        return total;
+    }
+
     /** US-03 : employés actifs, seuls candidats à une affectation. */
     @Transactional(readOnly = true)
     public List<Utilisateur> employesAssignables() {
@@ -119,6 +156,18 @@ public class ServiceTache {
         Tache t = trouver(id);
         verifierProprietaire(t, idConnecte);
         remplir(t, f, idConnecte);
+        return depot.saveAndFlush(t);
+    }
+
+    /** US-04, US-13 : changement de statut, par exemple en déplaçant la carte du Kanban. */
+    @Transactional
+    public Tache changerStatut(Long id, String statut, Long idConnecte) {
+        Tache t = trouver(id);
+        verifierProprietaire(t, idConnecte);
+        if (statut == null || statut.isBlank()) {
+            throw new RegleException("Statut de tâche manquant.");
+        }
+        t.setStatutTache(enStatut(statut));
         return depot.saveAndFlush(t);
     }
 
@@ -209,6 +258,32 @@ public class ServiceTache {
                 ? List.of()
                 : idsEmployes.stream().filter(java.util.Objects::nonNull).distinct().toList();
 
+        // Sprint 5 : une sous-tâche ne peut être confiée qu'à un employé déjà assigné à la tâche parente
+        Tache parente = t.getTacheParente();
+        if (parente != null) {
+            for (Long idEmploye : voulus) {
+                if (!parente.estAffecteA(idEmploye)) {
+                    String nom = utilisateurs.findById(idEmploye).map(Utilisateur::getNomComplet).orElse("Cet employé");
+                    throw new RegleException(nom + " n'est pas assigné à la tâche parente « "
+                            + parente.getNomTache() + " ». Assignez-le d'abord à la tâche parente.");
+                }
+            }
+        }
+
+        // Retirer quelqu'un d'une tâche alors qu'il travaille encore sur une de ses sous-tâches
+        // laisserait la sous-tâche dans un état interdit : on refuse.
+        for (Affectation a : t.getAffectations()) {
+            Long idEmploye = a.getEmploye().getIdUtilisateur();
+            if (!voulus.contains(idEmploye)) {
+                Tache sousTache = premiereSousTacheDe(t, idEmploye);
+                if (sousTache != null) {
+                    throw new RegleException(a.getEmploye().getNomComplet()
+                            + " est encore assigné à la sous-tâche « " + sousTache.getNomTache()
+                            + " ». Retirez-le d'abord de cette sous-tâche.");
+                }
+            }
+        }
+
         // 1. retirer les employés décochés
         t.getAffectations().removeIf(a -> !voulus.contains(a.getEmploye().getIdUtilisateur()));
 
@@ -228,6 +303,20 @@ public class ServiceTache {
         }
     }
 
+    /** Première sous-tâche (à n'importe quel niveau) où cet employé est encore assigné. */
+    private Tache premiereSousTacheDe(Tache tache, Long idEmploye) {
+        for (Tache enfant : tache.getSousTaches()) {
+            if (enfant.estAffecteA(idEmploye)) {
+                return enfant;
+            }
+            Tache plusBas = premiereSousTacheDe(enfant, idEmploye);
+            if (plusBas != null) {
+                return plusBas;
+            }
+        }
+        return null;
+    }
+
     /** Empêche de rattacher une tâche sous l'une de ses propres descendantes. */
     private boolean creeraitUnCycle(Tache tache, Tache candidate) {
         Tache courante = candidate;
@@ -242,7 +331,7 @@ public class ServiceTache {
 
     private StatutTache enStatut(String valeur) {
         if (valeur == null || valeur.isBlank()) {
-            return StatutTache.ACTIVE;
+            return StatutTache.BACKLOG;
         }
         try {
             return StatutTache.valueOf(valeur);

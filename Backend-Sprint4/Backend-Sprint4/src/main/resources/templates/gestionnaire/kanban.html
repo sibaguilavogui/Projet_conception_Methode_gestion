@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Tableau Kanban – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/gestionnaire/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/gestionnaire/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <div class="nav-section">Gestion</div>
+            <a class="nav-link" href="/gestionnaire/projets">
+                <i class="bi bi-folder2-open"></i> Projets</a>
+            <a class="nav-link" href="/gestionnaire/taches">
+                <i class="bi bi-list-task"></i> Tâches</a>
+            <a class="nav-link" href="/gestionnaire/modeles">
+                <i class="bi bi-files"></i> Modèles</a>
+            <a class="nav-link" href="/gestionnaire/approbations">
+                <i class="bi bi-check2-square"></i> Approbations</a>
+            <div class="nav-section">Suivi</div>
+            <a class="nav-link active" href="/gestionnaire/kanban">
+                <i class="bi bi-kanban"></i> Tableau Kanban</a>
+            <a class="nav-link" href="/gestionnaire/estime-reel">
+                <i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+                        <li aria-current="page" class="breadcrumb-item active">Tableau Kanban</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+                    <span class="d-none d-sm-block">
+<span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
+<span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
+</span>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1>Tableau Kanban</h1>
+                    <p>Glissez une carte d'une colonne à l'autre pour changer le statut de la tâche.</p>
+                </div>
+                <form action="/gestionnaire/kanban" class="d-flex align-items-center gap-2" method="get" th:if="${!#lists.isEmpty(mesProjets)}">
+                    <label class="form-label mb-0 text-nowrap" for="projet">Projet</label>
+                    <select class="form-select" data-auto-submit="" id="projet" name="projet">
+                        <option th:each="p : ${mesProjets}" th:selected="${projet != null and p.idProjet == projet.idProjet}"
+                                th:text="${p.codeProjet} + ' – ' + ${p.titre}" th:value="${p.idProjet}">PRJ-001</option>
+                    </select>
+                </form>
+            </div>
+
+            <div class="card" th:if="${projet == null}">
+                <div class="card-body empty-state"><i class="bi bi-kanban"></i>Vous n'avez encore aucun projet.
+                    <a href="/gestionnaire/projet-formulaire">Créer un projet</a></div>
+            </div>
+
+            <th:block th:if="${projet != null}">
+                <div class="card mb-3">
+                    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+                        <div>
+                            <a class="fw-semibold" th:href="@{/gestionnaire/projets/{id}(id=${projet.idProjet})}"
+                               th:text="${projet.codeProjet} + ' – ' + ${projet.titre}">PRJ-001</a>
+                            <div class="small text-secondary" th:text="${nbTaches} + ' tâche(s)'">0 tâche</div>
+                        </div>
+                        <div class="flex-grow-1" style="min-width: 220px; max-width: 420px">
+                            <div class="d-flex justify-content-between small text-secondary mb-1">
+                                <span>Avancement (tâches Done)</span><span class="tabular" id="texteAvancement" th:text="${avancement} + ' %'">0 %</span>
+                            </div>
+                            <div class="progress"><div class="progress-bar bg-success" id="barreAvancement" th:style="'width:' + ${avancement} + '%'"></div></div>
+                        </div>
+                        <a class="btn btn-primary ms-auto" th:href="@{/gestionnaire/tache-formulaire(projet=${projet.idProjet})}">
+                            <i class="bi bi-plus-lg me-1"></i>Nouvelle tâche</a>
+                    </div>
+                </div>
+
+                <div class="alert alert-danger d-none" id="erreurKanban" role="alert"></div>
+
+                <div class="kanban" id="kanban">
+                    <section class="kanban-col" th:each="s : ${statuts}" th:classappend="'col-' + ${#strings.toLowerCase(s.name())}">
+                        <h2><span th:text="${s.colonne}">Backlog</span><span class="count" th:text="${colonnes.get(s).size()}">0</span></h2>
+                        <div class="kanban-list" th:attr="data-statut=${s.name()}">
+                            <article class="kanban-card" th:each="l : ${colonnes.get(s)}" th:attr="data-id=${l.tache.idTache}">
+                                <div class="small text-secondary" th:if="${l.tache.tacheParente != null}">
+                                    <i class="bi bi-arrow-return-right"></i> <span th:text="${l.tache.tacheParente.nomTache}">Parente</span></div>
+                                <div class="titre" th:text="${l.tache.nomTache}">Tâche</div>
+                                <div class="meta">
+                                    <span class="d-inline-flex gap-1">
+                                        <span class="avatar avatar-sm" th:each="a : ${l.tache.affectations}"
+                                              th:text="${a.employe.initiales}" th:title="${a.employe.nomComplet}">AB</span>
+                                        <span th:if="${#lists.isEmpty(l.tache.affectations)}">Non assignée</span>
+                                    </span>
+                                    <span class="tabular" th:classappend="${l.depasse} ? 'text-danger fw-semibold'"
+                                          th:title="'Réel / estimé'"
+                                          th:text="${@fmt.h(l.reel)} + ' / ' + ${@fmt.h(l.estime)} + ' h'">0 / 0 h</span>
+                                </div>
+                                <a class="stretched-link-off small d-inline-block mt-1" th:href="@{/gestionnaire/tache-formulaire/{id}(id=${l.tache.idTache})}">
+                                    <i class="bi bi-pencil"></i> Modifier</a>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+                <p class="legende-chiffres mt-2">Les heures affichées sur chaque carte sont « réel / estimé » ; en rouge si l'estimé est dépassé. Une tâche dans Done n'accepte plus d'heures.</p>
+            </th:block>
+        </main>
+    </div>
+</div>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
+<script src="/assets/vendor/sortablejs/Sortable.min.js" th:src="@{/assets/vendor/sortablejs/Sortable.min.js}"></script>
+<script data-base-url="/gestionnaire/taches/" id="scriptKanban" src="/assets/js/kanban.js" th:src="@{/assets/js/kanban.js}"></script>
+</body>
+</html>
