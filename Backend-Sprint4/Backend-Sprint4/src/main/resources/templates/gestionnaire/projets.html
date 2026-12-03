@@ -100,24 +100,30 @@
                     <table class="table table-hover">
                         <thead><tr>
                             <th>Code</th><th>Nom du projet</th><th>Gestionnaire</th><th>Statut</th>
-                            <th class="text-end">Budget</th><th>Échéance</th><th class="text-end">Actions</th></tr></thead>
+                            <th class="text-end">Réel / budget</th><th>Début</th><th>Fin</th><th class="text-end">Actions</th></tr></thead>
                         <tbody>
                         <tr th:each="p : ${projets}">
-                            <td><code th:text="${p.codeProjet}">PRJ-001</code></td>
-                            <td class="fw-semibold" th:text="${p.titre}">Nom</td>
+                            <td><a th:href="@{/gestionnaire/projets/{id}(id=${p.idProjet})}"><code th:text="${p.codeProjet}">PRJ-001</code></a></td>
+                            <td class="fw-semibold"><a class="text-reset" th:href="@{/gestionnaire/projets/{id}(id=${p.idProjet})}" th:text="${p.titre}">Nom</a></td>
                             <td th:text="${p.gestionnaire.nomComplet}">Gestionnaire</td>
                             <td>
                                 <span th:class="${p.statutProjet.css}" th:text="${p.statutProjet.libelle}">Actif</span>
                                 <span class="statut statut-retard ms-1" th:if="${p.enRetard}">En retard</span>
                             </td>
-                            <td class="text-end tabular" th:text="${p.heuresEstimeesTotales != null} ? ${#numbers.formatDecimal(p.heuresEstimeesTotales, 1, 1)} + ' h' : '—'">0 h</td>
-                            <td th:text="${p.dateEcheance != null} ? ${#temporals.format(p.dateEcheance, 'yyyy-MM-dd')} : '—'">2026-12-01</td>
+                            <td class="text-end tabular text-nowrap">
+                                <span class="fw-semibold" th:classappend="${p.heuresEstimeesTotales != null and heuresReelles.get(p.idProjet).compareTo(p.heuresEstimeesTotales) > 0} ? 'text-danger'"
+                                      th:text="${@fmt.h(heuresReelles.get(p.idProjet))}">0</span>
+                                <span class="text-secondary" th:text="' / ' + ${@fmt.h(p.heuresEstimeesTotales)} + ' h'">/ 0 h</span></td>
+                            <td class="text-nowrap" th:text="${@fmt.date(p.dateDebut)}">1 nov. 2026</td>
+                            <td class="text-nowrap" th:text="${@fmt.date(p.dateEcheance)}">31 mars 2027</td>
                             <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-light" th:href="@{/gestionnaire/projets/{id}(id=${p.idProjet})}">
+                                    <i class="bi bi-eye me-1"></i>Détail</a>
                                 <th:block th:if="${p.estGerePar(utilisateurConnecte.id)}">
                                     <a class="btn btn-sm btn-light" th:href="@{/gestionnaire/projet-formulaire/{id}(id=${p.idProjet})}">
                                         <i class="bi bi-pencil me-1"></i>Modifier</a>
                                     <form class="d-inline" method="post" th:action="@{/gestionnaire/projets/{id}/supprimer(id=${p.idProjet})}">
-                                        <button class="btn btn-sm btn-outline-danger" data-confirmer="Supprimer définitivement ce projet ?" type="submit">
+                                        <button class="btn btn-sm btn-outline-danger" data-confirmer="Supprimer définitivement ce projet, ses tâches et les heures saisies dessus ?" type="submit">
                                             <i class="bi bi-trash me-1"></i>Supprimer</button>
                                     </form>
                                 </th:block>
@@ -125,7 +131,7 @@
 <i class="bi bi-eye"></i> Lecture seule</span>
                             </td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(projets)}"><td class="empty-state" colspan="7"><i class="bi bi-folder2-open"></i>Aucun projet enregistré.</td></tr>
+                        <tr th:if="${#lists.isEmpty(projets)}"><td class="empty-state" colspan="8"><i class="bi bi-folder2-open"></i>Aucun projet enregistré.</td></tr>
                         </tbody>
                     </table>
                 </div>

@@ -91,10 +91,8 @@
                     </select>
                     <select aria-label="Filtrer par statut" class="form-select w-auto" name="statut">
                         <option value="">Tous les statuts</option>
-                        <option th:selected="${statut == 'ACTIVE'}" value="ACTIVE">Active</option>
-                        <option th:selected="${statut == 'EN_ATTENTE'}" value="EN_ATTENTE">En attente</option>
-                        <option th:selected="${statut == 'EN_REVISION'}" value="EN_REVISION">En révision</option>
-                        <option th:selected="${statut == 'TERMINEE'}" value="TERMINEE">Terminée</option>
+                        <option th:each="s : ${statutsTache}" th:selected="${statut == s.name()}"
+                                th:text="${s.libelle}" th:value="${s.name()}">Backlog</option>
                     </select>
                     <button class="btn btn-outline-secondary ms-auto" type="submit">Filtrer</button>
                 </form>

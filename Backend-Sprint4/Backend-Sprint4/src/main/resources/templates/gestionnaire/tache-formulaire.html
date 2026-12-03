@@ -97,7 +97,7 @@
                                 <option value="">Aucune – tâche principale</option>
                                 <option th:each="t : ${tachesParentes}"
                                         th:if="${idTache == null or t.idTache != idTache}"
-                                        th:attr="data-projet=${t.projet.idProjet}"
+                                        th:attr="data-projet=${t.projet.idProjet}, data-employes=${t.idsAffectes}"
                                         th:text="${#strings.repeat('— ', t.niveau)} + ${t.nomTache}"
                                         th:value="${t.idTache}">T2 – Développement</option>
                             </select>
@@ -121,12 +121,9 @@
                         <div class="col-md-6">
                             <label class="form-label" for="statut">Statut *</label>
                             <select class="form-select" id="statut" th:field="*{statut}">
-                                <option value="ACTIVE">Active</option>
-                                <option value="EN_ATTENTE">En attente</option>
-                                <option value="EN_REVISION">En révision</option>
-                                <option value="TERMINEE">Terminée / fermée</option>
+                                <option th:each="s : ${statutsTache}" th:text="${s.libelle == s.colonne} ? ${s.libelle} : ${s.libelle} + ' (' + ${s.colonne} + ')'" th:value="${s.name()}">Backlog</option>
                             </select>
-                            <div class="form-text">Une tâche terminée n'accepte plus de saisie d'heures.</div>
+                            <div class="form-text">Ce sont les colonnes du tableau Kanban. Une tâche terminée (Done) n'accepte plus de saisie d'heures.</div>
                         </div>
 
                         <div class="col-12">
@@ -137,7 +134,7 @@
                         <div class="col-12">
                             <span class="form-label">Employés assignés</span>
                             <div class="border rounded p-2 row row-cols-1 row-cols-md-2 row-cols-xl-3 g-1 mx-0">
-                                <div class="col" th:each="e : ${employes}">
+                                <div class="col" th:each="e : ${employes}" th:attr="data-employe=${e.idUtilisateur}">
                                     <label class="d-flex align-items-center gap-2 p-2 rounded w-100" style="cursor:pointer">
                                         <input class="form-check-input mt-0" th:field="*{employes}" th:value="${e.idUtilisateur}" type="checkbox"/>
                                         <span class="avatar avatar-sm" th:text="${e.initiales}">AB</span>
@@ -149,6 +146,7 @@
                                 </div>
                             </div>
                             <div class="form-text">Seuls les employés assignés voient la tâche et peuvent y saisir des heures.</div>
+                            <div class="form-text text-primary d-none" id="aideSousTache"><i class="bi bi-info-circle me-1"></i>Sous-tâche : seuls les employés déjà assignés à la tâche parente peuvent être choisis.</div>
                         </div>
 
                     </div>
@@ -187,8 +185,23 @@
             }
         }
 
-        selProjet.addEventListener('change', function () { rafraichir(false); });
+        /* Sprint 5 : une sous-tâche ne peut être confiée qu'aux employés de la tâche parente. */
+        function filtrerEmployes() {
+            var option = selParente.options[selParente.selectedIndex];
+            var permis = option && option.value ? (option.getAttribute('data-employes') || '').split(',') : null;
+            document.getElementById('aideSousTache').classList.toggle('d-none', !permis);
+            document.querySelectorAll('[data-employe]').forEach(function (bloc) {
+                var autorise = !permis || permis.indexOf(bloc.getAttribute('data-employe')) !== -1;
+                var caseACocher = bloc.querySelector('input[type=checkbox]');
+                bloc.hidden = !autorise;
+                if (!autorise) caseACocher.checked = false;
+            });
+        }
+
+        selProjet.addEventListener('change', function () { rafraichir(false); filtrerEmployes(); });
+        selParente.addEventListener('change', filtrerEmployes);
         rafraichir(true);
+        filtrerEmployes();
     })();
 </script>
 </body>

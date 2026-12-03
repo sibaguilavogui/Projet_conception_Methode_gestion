@@ -49,14 +49,18 @@ public class ControleurTache {
 
     @GetMapping("/tache-formulaire")
     public String nouvelle(@RequestParam(name = "projet", required = false) Long idProjet,
+                           @RequestParam(name = "parent", required = false) Long idParente,
                            @AuthenticationPrincipal DetailsUtilisateur connecte,
                            Model model) {
         if (!model.containsAttribute("formulaire")) {
             FormulaireTache f = new FormulaireTache();
-            f.setStatut("ACTIVE");
+            f.setStatut("BACKLOG");
             f.setHeuresEstimees("0");
             if (idProjet != null) {
                 f.setIdProjet(String.valueOf(idProjet));
+            }
+            if (idParente != null) {
+                f.setIdParente(String.valueOf(idParente));
             }
             model.addAttribute("formulaire", f);
         }
