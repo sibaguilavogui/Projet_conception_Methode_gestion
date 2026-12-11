@@ -1,128 +1,206 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>Nouveau projet – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${modification} ? 'Modifier un projet – LAG Inc.' : 'Nouveau projet – LAG Inc.'">Nouveau projet – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/gestionnaire/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<a class="nav-link" href="/gestionnaire/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<div class="nav-section">Gestion</div>
-<a class="nav-link active" href="/gestionnaire/projets">
-<i class="bi bi-folder2-open"></i> Projets</a>
-<a class="nav-link" href="/gestionnaire/taches">
-<i class="bi bi-list-task"></i> Tâches</a>
-<a class="nav-link" href="/gestionnaire/modeles">
-<i class="bi bi-files"></i> Modèles</a>
-<a class="nav-link" href="/gestionnaire/approbations">
-<i class="bi bi-check2-square"></i> Approbations
-        <span class="badge rounded-pill text-bg-warning">0</span></a>
-<div class="nav-section">Suivi</div>
-<a class="nav-link" href="/gestionnaire/kanban">
-<i class="bi bi-kanban"></i> Tableau Kanban</a>
-<a class="nav-link" href="/gestionnaire/estime-reel">
-<i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">Nouveau projet</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
-<span class="d-none d-sm-block">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/gestionnaire/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/gestionnaire/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <div class="nav-section">Gestion</div>
+            <a class="nav-link active" href="/gestionnaire/projets">
+                <i class="bi bi-folder2-open"></i> Projets</a>
+            <a class="nav-link" href="/gestionnaire/taches">
+                <i class="bi bi-list-task"></i> Tâches</a>
+            <a class="nav-link" href="/gestionnaire/modeles">
+                <i class="bi bi-files"></i> Modèles</a>
+            <a class="nav-link" href="/gestionnaire/approbations">
+                <i class="bi bi-check2-square"></i> Approbations
+                <span class="badge rounded-pill text-bg-warning" th:if="${nbApprobations > 0}"
+                      th:text="${nbApprobations}">0</span></a>
+            <div class="nav-section">Suivi</div>
+            <a class="nav-link" href="/gestionnaire/kanban">
+                <i class="bi bi-kanban"></i> Tableau Kanban</a>
+            <a class="nav-link" href="/gestionnaire/estime-reel">
+                <i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+                        <li class="breadcrumb-item"><a href="/gestionnaire/projets">Projets</a></li>
+                        <li aria-current="page" class="breadcrumb-item active" th:text="${modification} ? 'Modifier' : 'Nouveau projet'">Nouveau projet</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+                    <span class="d-none d-sm-block">
 <span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
 </span>
-</div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
-</div>
-</header>
-<main class="content">
-<div class="page-head">
-<div>
-<h1>Créer un projet</h1>
-<p>Les champs marqués d’un astérisque sont obligatoires.</p>
-</div>
-</div>
-<form action="/gestionnaire/projet-formulaire" class="card" method="get" novalidate="" style="max-width: 920px">
-<div class="card-body">
-<div class="row g-3">
-<div class="col-md-4">
-<label class="form-label" for="code">Code du projet *</label>
-<input class="form-control tabular" id="code" maxlength="20" placeholder="PRJ-001" required=""/>
-<div class="invalid-feedback">Ce code est déjà utilisé par un autre projet.</div>
-<div class="form-text">Unique dans tout le système.</div>
-</div>
-<div class="col-md-8">
-<label class="form-label" for="titre">Nom du projet *</label>
-<input class="form-control" id="titre" maxlength="100" placeholder="Migration informatique" required=""/>
-<div class="invalid-feedback">Le nom est obligatoire.</div>
-</div>
-<div class="col-12">
-<label class="form-label" for="description">Description</label>
-<textarea class="form-control" id="description" placeholder="Objectif, client et livrables principaux" rows="3"></textarea>
-</div>
-<div class="col-md-6">
-<label class="form-label" for="gestionnaire">Gestionnaire responsable</label>
-<input class="form-control lecture-seule" id="gestionnaire" readonly="" value="Siba Guilavogui"/>
-<div class="form-text">Le gestionnaire qui crée le projet en devient responsable.</div>
-</div>
-<div class="col-md-6">
-<label class="form-label" for="budgetHeures">Budget d’heures *</label>
-<div class="input-group">
-<input class="form-control tabular" id="budgetHeures" min="0" placeholder="320" required="" step="0.5" type="number"/>
-<span class="input-group-text">h</span>
-<div class="invalid-feedback">Le budget doit être positif.</div>
-</div>
-</div>
-<div class="col-md-6">
-<label class="form-label" for="dateDebut">Date de début *</label>
-<input class="form-control" id="dateDebut" required="" type="date"/>
-<div class="invalid-feedback">Date obligatoire.</div>
-</div>
-<div class="col-md-6">
-<label class="form-label" for="dateEcheance">Date d’échéance *</label>
-<input class="form-control" id="dateEcheance" required="" type="date"/>
-<div class="invalid-feedback">L’échéance doit suivre la date de début.</div>
-</div>
-</div>
-</div>
-<div class="card-footer bg-white d-flex justify-content-end gap-2 py-3">
-<a class="btn btn-outline-secondary">Annuler</a>
-<button class="btn btn-primary" type="submit"><i class="bi bi-check-lg me-1"></i>Enregistrer</button>
-</div>
-</form>
-</main>
-</div>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+
+            <div class="alert alert-danger" th:if="${messageErreur}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${messageErreur}">Erreur</span></div>
+
+            <div class="page-head">
+                <div>
+                    <h1 th:text="${modification} ? 'Modifier le projet' : 'Créer un projet'">Créer un projet</h1>
+                    <p>Les champs marqués d'un astérisque sont obligatoires.</p>
+                </div>
+            </div>
+
+            <form class="card" method="post" novalidate="" style="max-width: 920px"
+                  th:action="${modification} ? @{/gestionnaire/projets/{id}(id=${idProjet})} : @{/gestionnaire/projets}"
+                  th:object="${formulaire}">
+                <div class="card-body">
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="code">Code du projet *</label>
+                            <input class="form-control tabular" id="code" maxlength="20" placeholder="PRJ-001"
+                                   required="" th:attr="data-id-projet=${idProjet}" th:field="*{code}"/>
+                            <div class="invalid-feedback" id="avisCode"></div>
+                            <div class="form-text">Unique dans tout le système.</div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <label class="form-label" for="titre">Nom du projet *</label>
+                            <input class="form-control" id="titre" maxlength="100" placeholder="Migration informatique" required="" th:field="*{titre}"/>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="description">Description</label>
+                            <textarea class="form-control" id="description" placeholder="Objectif, client et livrables principaux" rows="3" th:field="*{description}"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="gestionnaire">Gestionnaire responsable</label>
+                            <input class="form-control lecture-seule" id="gestionnaire" readonly="" th:value="${utilisateurConnecte.nomComplet}"/>
+                            <div class="form-text">Le gestionnaire qui crée le projet en devient responsable.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="budgetHeures">Budget d'heures *</label>
+                            <div class="input-group">
+                                <input class="form-control tabular" id="budgetHeures" min="0" placeholder="320" required="" step="0.5" th:field="*{budgetHeures}" type="number"/>
+                                <span class="input-group-text">h</span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="dateDebut">Date de création</label>
+                            <input class="form-control lecture-seule" id="dateDebut" readonly="" th:field="*{dateDebut}"/>
+                            <div class="form-text" th:if="${modification}">Date de création du projet, non modifiable.</div>
+                            <div class="form-text" th:unless="${modification}">Le système enregistrera la date du jour.</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="dateEcheance">Date d'échéance *</label>
+                            <input class="form-control" id="dateEcheance" required="" th:field="*{dateEcheance}" type="date"/>
+                            <div class="form-text">Obligatoirement postérieure à aujourd'hui.</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="statut">Statut *</label>
+                            <select class="form-select" id="statut" th:field="*{statut}">
+                                <option value="EN_ATTENTE">En attente</option>
+                                <option value="ACTIF">Actif</option>
+                                <option value="COMPLETE">Complété</option>
+                            </select>
+                            <div class="form-text">Un projet actif ne peut pas être supprimé.</div>
+                        </div>
+
+                        <div class="col-12" th:unless="${modification}">
+                            <div class="form-check">
+                                <input class="form-check-input" id="estTemplate" th:field="*{estTemplate}" type="checkbox"/>
+                                <label class="form-check-label" for="estTemplate">Ce projet est un modèle</label>
+                            </div>
+                            <div class="form-text">Un modèle sert de squelette réutilisable : il n'a pas d'échéance
+                                obligatoire et n'apparaît que dans la page Modèles.</div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="card-footer bg-white d-flex justify-content-end gap-2 py-3">
+                    <a class="btn btn-outline-secondary" href="/gestionnaire/projets">Annuler</a>
+                    <button class="btn btn-primary" id="boutonEnregistrer" type="submit">
+                        <i class="bi bi-check-lg me-1"></i>Enregistrer</button>
+                </div>
+            </form>
+        </main>
+    </div>
 </div>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
+<script>
+    /* US-01 : le code de projet est vérifié pendant la frappe, sans attendre l'envoi.
+       Le contrôle côté serveur reste en place : entre cette vérification et le clic,
+       un autre gestionnaire peut avoir pris le code. */
+    (function () {
+        var champ = document.getElementById('code');
+        var avis = document.getElementById('avisCode');
+        var bouton = document.getElementById('boutonEnregistrer');
+        if (!champ || !avis || !bouton) return;
+
+        var idProjet = champ.getAttribute('data-id-projet') || '';
+        var attente = null;
+
+        function afficher(message) {
+            avis.textContent = message;
+            champ.classList.toggle('is-invalid', message !== '');
+            bouton.disabled = message !== '';
+        }
+
+        function verifier() {
+            var code = champ.value.trim();
+            if (code === '') { afficher(''); return; }
+
+            var url = '/gestionnaire/projets/code-disponible?code=' + encodeURIComponent(code)
+                    + (idProjet ? '&id=' + idProjet : '');
+
+            fetch(url, { headers: { 'Accept': 'text/plain' } })
+                .then(function (reponse) { return reponse.text(); })
+                .then(function (texte) {
+                    afficher(texte.trim() === 'true' ? '' : 'Ce code de projet est déjà utilisé.');
+                })
+                .catch(function () { afficher(''); });   /* serveur injoignable : on laisse passer */
+        }
+
+        champ.addEventListener('input', function () {
+            clearTimeout(attente);
+            attente = setTimeout(verifier, 400);
+        });
+        champ.addEventListener('blur', verifier);
+        verifier();
+    })();
+</script>
 </body>
 </html>

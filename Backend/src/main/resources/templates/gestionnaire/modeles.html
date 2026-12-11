@@ -1,117 +1,205 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>Modèles – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Modèles – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/gestionnaire/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<a class="nav-link" href="/gestionnaire/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<div class="nav-section">Gestion</div>
-<a class="nav-link" href="/gestionnaire/projets">
-<i class="bi bi-folder2-open"></i> Projets</a>
-<a class="nav-link" href="/gestionnaire/taches">
-<i class="bi bi-list-task"></i> Tâches</a>
-<a class="nav-link active" href="/gestionnaire/modeles">
-<i class="bi bi-files"></i> Modèles</a>
-<a class="nav-link" href="/gestionnaire/approbations">
-<i class="bi bi-check2-square"></i> Approbations
-        <span class="badge rounded-pill text-bg-warning">0</span></a>
-<div class="nav-section">Suivi</div>
-<a class="nav-link" href="/gestionnaire/kanban">
-<i class="bi bi-kanban"></i> Tableau Kanban</a>
-<a class="nav-link" href="/gestionnaire/estime-reel">
-<i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">Modèles</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
-<span class="d-none d-sm-block">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/gestionnaire/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/gestionnaire/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <div class="nav-section">Gestion</div>
+            <a class="nav-link" href="/gestionnaire/projets">
+                <i class="bi bi-folder2-open"></i> Projets</a>
+            <a class="nav-link" href="/gestionnaire/taches">
+                <i class="bi bi-list-task"></i> Tâches</a>
+            <a class="nav-link active" href="/gestionnaire/modeles">
+                <i class="bi bi-files"></i> Modèles</a>
+            <a class="nav-link" href="/gestionnaire/approbations">
+                <i class="bi bi-check2-square"></i> Approbations
+                <span class="badge rounded-pill text-bg-warning" th:if="${nbApprobations > 0}"
+                      th:text="${nbApprobations}">0</span></a>
+            <div class="nav-section">Suivi</div>
+            <a class="nav-link" href="/gestionnaire/kanban">
+                <i class="bi bi-kanban"></i> Tableau Kanban</a>
+            <a class="nav-link" href="/gestionnaire/estime-reel">
+                <i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+                        <li aria-current="page" class="breadcrumb-item active">Modèles</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+                    <span class="d-none d-sm-block">
 <span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
 </span>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+
+            <div class="alert alert-success" th:if="${messageSucces}"><i class="bi bi-check-circle me-1"></i><span th:text="${messageSucces}">Message</span></div>
+            <div class="alert alert-danger" th:if="${messageErreur}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${messageErreur}">Erreur</span></div>
+
+            <div class="page-head">
+                <div>
+                    <h1>Modèles de projets</h1>
+                    <p>Démarrez un nouveau projet à partir d'une structure de tâches existante. Le modèle d'origine n'est jamais modifié.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr>
+                            <th>Code</th><th>Modèle</th><th>Créé par</th>
+                            <th class="text-end">Tâches</th><th class="text-end">Heures</th><th class="text-end">Actions</th>
+                        </tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${modeles}">
+                            <td><code th:text="${m.projet.codeProjet}">PRJ-002-MOD</code></td>
+                            <td>
+                                <span class="fw-semibold" th:text="${m.projet.titre}">Titre</span>
+                                <div class="small text-secondary" th:if="${m.projet.description != null and !m.projet.description.isEmpty()}"
+                                     th:text="${m.projet.description}">Description</div>
+                            </td>
+                            <td th:text="${m.projet.gestionnaire.nomComplet}">Gestionnaire</td>
+                            <td class="text-end tabular" th:text="${m.nombreTaches}">0</td>
+                            <td class="text-end tabular" th:text="${#numbers.formatDecimal(m.heures, 1, 1)} + ' h'">0 h</td>
+                            <td class="text-end text-nowrap">
+                                <button class="btn btn-sm btn-primary" data-bs-target="#modalInstancier" data-bs-toggle="modal"
+                                        th:attr="data-id=${m.projet.idProjet}, data-nom=${m.projet.titre}" type="button">
+                                    <i class="bi bi-plus-lg me-1"></i>Utiliser</button>
+                                <button class="btn btn-sm btn-outline-danger" data-bs-target="#modalSupprimerModele" data-bs-toggle="modal"
+                                        th:attr="data-id=${m.projet.idProjet}, data-code=${m.projet.codeProjet}" type="button"
+                                        th:if="${m.projet.estGerePar(utilisateurConnecte.id)}">
+                                    <i class="bi bi-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(modeles)}">
+                            <td class="empty-state" colspan="6"><i class="bi bi-files"></i>Aucun modèle enregistré.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p class="legende-chiffres mt-2">
+                Un modèle se crée depuis la page Projets, bouton « Enregistrer comme modèle », ou en cochant la case
+                à la création d'un projet. Les affectations, les statuts et les heures saisies ne sont jamais copiés.
+            </p>
+        </main>
+    </div>
 </div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
-</div>
-</header>
-<main class="content">
-<div class="page-head">
-<div><h1>Modèles de projets</h1>
-<p>Démarrez un nouveau projet à partir d’une structure de tâches existante. Le modèle d’origine n’est jamais modifié.</p></div>
-</div>
-<div class="row g-3">
-<div class="col-12"><div class="card"><div class="empty-state">
-<i class="bi bi-files"></i>Aucun modèle enregistré.
-</div></div></div>
-</div>
-</main>
-</div>
-</div>
+
 <div aria-hidden="true" aria-labelledby="titreInstancier" class="modal fade" id="modalInstancier" tabindex="-1">
-<div class="modal-dialog"><form action="/gestionnaire/modeles" class="modal-content" method="get">
-<div class="modal-header"><h2 class="modal-title fs-5" id="titreInstancier">Créer un projet à partir d’un modèle</h2>
-<button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
-<div class="modal-body">
-<p>Modèle : <strong data-nom-modele="">…</strong>. Les tâches, sous-tâches et heures estimées seront copiées ; aucune heure saisie n’est reprise.</p>
-<div class="row g-3">
-<div class="col-5"><label class="form-label" for="nouveauCode">Code du projet *</label>
-<input class="form-control tabular" id="nouveauCode" maxlength="20" name="code" placeholder="PRJ-010" required=""/></div>
-<div class="col-7"><label class="form-label" for="nouveauTitre">Nom du projet *</label>
-<input class="form-control" id="nouveauTitre" maxlength="100" name="titre" required=""/></div>
-<div class="col-6"><label class="form-label" for="nouveauDebut">Date de début *</label>
-<input class="form-control" id="nouveauDebut" name="dateDebut" required="" type="date"/></div>
-<div class="col-6"><label class="form-label" for="nouveauFin">Date d’échéance *</label>
-<input class="form-control" id="nouveauFin" name="dateEcheance" required="" type="date"/></div>
+    <div class="modal-dialog"><form class="modal-content" id="formulaireInstancier" method="post">
+        <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="titreInstancier">Créer un projet à partir d'un modèle</h2>
+            <button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+        <div class="modal-body">
+            <p>Modèle : <strong data-nom-modele="">…</strong>. Les tâches, sous-tâches et heures estimées seront copiées ; aucune heure saisie n'est reprise.</p>
+            <div class="row g-3">
+                <div class="col-5"><label class="form-label" for="nouveauCode">Code du projet *</label>
+                    <input class="form-control tabular" id="nouveauCode" maxlength="20" name="code" placeholder="PRJ-010" required=""/></div>
+                <div class="col-7"><label class="form-label" for="nouveauTitre">Nom du projet *</label>
+                    <input class="form-control" id="nouveauTitre" maxlength="100" name="titre" required=""/></div>
+                <div class="col-6"><label class="form-label" for="nouveauFin">Date d'échéance *</label>
+                    <input class="form-control" id="nouveauFin" name="dateEcheance" required="" type="date"/></div>
+            </div>
+            <div class="form-text mt-2">La date de création sera celle du jour, comme pour tout nouveau projet.</div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
+            <button class="btn btn-primary" type="submit">Créer le projet</button></div>
+    </form></div>
 </div>
-</div>
-<div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
-<button class="btn btn-primary" type="submit">Créer le projet</button></div>
-</form></div>
-</div>
+
 <div aria-hidden="true" aria-labelledby="titreSupprModele" class="modal fade" id="modalSupprimerModele" tabindex="-1">
-<div class="modal-dialog"><form action="/gestionnaire/modeles" class="modal-content" method="get">
-<div class="modal-header"><h2 class="modal-title fs-5" id="titreSupprModele">Supprimer le modèle</h2>
-<button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
-<div class="modal-body">
-<p>Cette suppression est définitive. Les projets déjà créés à partir de ce modèle ne sont pas touchés.</p>
-<label class="form-label" for="confirmationCode">Pour confirmer, tapez le code du modèle : <code data-code-attendu="">…</code></label>
-<input autocomplete="off" class="form-control tabular" data-confirmation-stricte="" id="confirmationCode" name="confirmationCode"/>
+    <div class="modal-dialog"><form class="modal-content" id="formulaireSupprimerModele" method="post">
+        <input th:name="${_csrf.parameterName}" th:value="${_csrf.token}" type="hidden"/>
+        <div class="modal-header"><h2 class="modal-title fs-5" id="titreSupprModele">Supprimer le modèle</h2>
+            <button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+        <div class="modal-body">
+            <p>Cette suppression est définitive. Les projets déjà créés à partir de ce modèle ne sont pas touchés.</p>
+            <label class="form-label" for="confirmationCode">Pour confirmer, tapez le code du modèle : <code data-code-attendu="">…</code></label>
+            <input autocomplete="off" class="form-control tabular" id="confirmationCode" name="confirmation"/>
+        </div>
+        <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
+            <button class="btn btn-danger" disabled="" id="boutonSupprimerModele" type="submit">Supprimer définitivement</button></div>
+    </form></div>
 </div>
-<div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
-<button class="btn btn-danger" data-bouton-suppression="" disabled="" type="submit">Supprimer définitivement</button></div>
-</form></div>
-</div>
+
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
+<script>
+    /* Les deux fenêtres sont partagées : le bouton cliqué dit sur quel modèle elles portent. */
+    (function () {
+        var modalInstancier = document.getElementById('modalInstancier');
+        if (modalInstancier) {
+            modalInstancier.addEventListener('show.bs.modal', function (evt) {
+                var bouton = evt.relatedTarget;
+                if (!bouton) return;
+                var nom = bouton.getAttribute('data-nom') || '';
+                document.getElementById('formulaireInstancier').action =
+                        '/gestionnaire/modeles/' + bouton.getAttribute('data-id') + '/instancier';
+                modalInstancier.querySelector('[data-nom-modele]').textContent = nom;
+                document.getElementById('nouveauTitre').value = nom.replace(/ \(modèle\)$/, '');
+                document.getElementById('nouveauCode').value = '';
+                document.getElementById('nouveauFin').value = '';
+            });
+        }
+
+        var modalSupprimer = document.getElementById('modalSupprimerModele');
+        if (modalSupprimer) {
+            var champ = document.getElementById('confirmationCode');
+            var bouton = document.getElementById('boutonSupprimerModele');
+            var attendu = '';
+
+            modalSupprimer.addEventListener('show.bs.modal', function (evt) {
+                var source = evt.relatedTarget;
+                if (!source) return;
+                attendu = source.getAttribute('data-code') || '';
+                document.getElementById('formulaireSupprimerModele').action =
+                        '/gestionnaire/modeles/' + source.getAttribute('data-id') + '/supprimer';
+                modalSupprimer.querySelector('[data-code-attendu]').textContent = attendu;
+                champ.value = '';
+                bouton.disabled = true;
+            });
+
+            champ.addEventListener('input', function () {
+                bouton.disabled = champ.value.trim().toUpperCase() !== attendu.toUpperCase();
+            });
+        }
+    })();
+</script>
 </body>
 </html>

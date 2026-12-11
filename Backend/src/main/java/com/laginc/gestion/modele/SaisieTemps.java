@@ -61,6 +61,15 @@ public class SaisieTemps {
         return dateSaisie.format(JOUR);
     }
 
+    /**
+     * Corrige la ligne sans toucher à sa tâche ni à son jour : après un rejet,
+     * l'employé rectifie ce qu'il a déclaré, il ne ressaisit pas tout.
+     */
+    public void modifier(BigDecimal heures, String commentaire) {
+        this.heuresTravaillees = heures;
+        this.commentaire = commentaire == null ? "" : commentaire;
+    }
+
     public Long getIdSaisie() {
         return idSaisie;
     }

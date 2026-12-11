@@ -10,25 +10,20 @@
   if (!kanban || typeof Sortable === 'undefined') return;
 
   var script = document.getElementById('scriptKanban');
-  var baseUrl = script ? script.getAttribute('data-base-url') : '/taches/';
+  var baseUrl = script ? script.getAttribute('data-base-url') : '/gestionnaire/taches/';
   var modifiable = kanban.getAttribute('data-modifiable') !== 'false';
   var zoneErreur = document.getElementById('erreurKanban');
   var csrfToken = (document.querySelector('meta[name="_csrf"]') || {}).content;
   var csrfHeader = (document.querySelector('meta[name="_csrf_header"]') || {}).content;
 
+  /* Compteurs par colonne seulement. L'avancement du projet n'est PAS calculé
+     ici : il est pondéré par les heures et ne porte que sur les tâches racines,
+     ce que le serveur sait faire et pas le navigateur. Compter les cartes
+     donnerait un second pourcentage, différent de celui des autres écrans. */
   function majCompteurs() {
-    var total = 0, terminees = 0;
     kanban.querySelectorAll('.kanban-col').forEach(function (col) {
-      var n = col.querySelectorAll('.kanban-card').length;
-      col.querySelector('.count').textContent = n;
-      total += n;
-      if (col.querySelector('.kanban-list').getAttribute('data-statut') === 'TERMINEE') terminees = n;
+      col.querySelector('.count').textContent = col.querySelectorAll('.kanban-card').length;
     });
-    var pct = total ? Math.round(terminees * 100 / total) : 0;
-    var barre = document.getElementById('barreAvancement');
-    if (barre) barre.style.width = pct + '%';
-    var texte = document.getElementById('texteAvancement');
-    if (texte) texte.textContent = pct + ' %';
   }
 
   function afficherErreur(message) {
@@ -50,7 +45,8 @@
     if (kanban.hasAttribute('data-prototype')) return;   /* prototype : pas de serveur */
     fetch(baseUrl + carte.getAttribute('data-id') + '/statut', { method: 'POST', headers: entetes, body: corps })
       .then(function (rep) {
-        if (rep.ok) return;
+        /* succès : on recharge pour que la barre d'avancement vienne du serveur */
+        if (rep.ok) { window.location.reload(); return; }
         var texte = (rep.headers.get('Content-Type') || '').indexOf('text/plain') === 0;
         return rep.text().then(function (txt) {
           /* on n'affiche que les messages courts en texte brut (pas une page d'erreur HTML) */

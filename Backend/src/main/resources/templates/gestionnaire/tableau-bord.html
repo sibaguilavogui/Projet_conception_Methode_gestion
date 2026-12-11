@@ -1,130 +1,148 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>Tableau de bord – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Tableau de bord – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/gestionnaire/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<a class="nav-link active" href="/gestionnaire/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<div class="nav-section">Gestion</div>
-<a class="nav-link" href="/gestionnaire/projets">
-<i class="bi bi-folder2-open"></i> Projets</a>
-<a class="nav-link" href="/gestionnaire/taches">
-<i class="bi bi-list-task"></i> Tâches</a>
-<a class="nav-link" href="/gestionnaire/modeles">
-<i class="bi bi-files"></i> Modèles</a>
-<a class="nav-link" href="/gestionnaire/approbations">
-<i class="bi bi-check2-square"></i> Approbations
-        <span class="badge rounded-pill text-bg-warning">0</span></a>
-<div class="nav-section">Suivi</div>
-<a class="nav-link" href="/gestionnaire/kanban">
-<i class="bi bi-kanban"></i> Tableau Kanban</a>
-<a class="nav-link" href="/gestionnaire/estime-reel">
-<i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">Tableau de bord</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
-<span class="d-none d-sm-block">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/gestionnaire/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="/gestionnaire/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <div class="nav-section">Gestion</div>
+            <a class="nav-link" href="/gestionnaire/projets">
+                <i class="bi bi-folder2-open"></i> Projets</a>
+            <a class="nav-link" href="/gestionnaire/taches">
+                <i class="bi bi-list-task"></i> Tâches</a>
+            <a class="nav-link" href="/gestionnaire/modeles">
+                <i class="bi bi-files"></i> Modèles</a>
+            <a class="nav-link" href="/gestionnaire/approbations">
+                <i class="bi bi-check2-square"></i> Approbations
+                <span class="badge rounded-pill text-bg-warning" th:text="${nbApprobations}">0</span></a>
+            <div class="nav-section">Suivi</div>
+            <a class="nav-link" href="/gestionnaire/kanban">
+                <i class="bi bi-kanban"></i> Tableau Kanban</a>
+            <a class="nav-link" href="/gestionnaire/estime-reel">
+                <i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+                        <li aria-current="page" class="breadcrumb-item active">Tableau de bord</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+                    <span class="d-none d-sm-block">
 <span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
 </span>
-</div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
-</div>
-</header>
-<main class="content">
-<div class="page-head">
-<div>
-<h1>Bonjour, <span th:text="${utilisateurConnecte.prenom}">Siba</span></h1>
-<p>Semaine du 2 novembre 2026</p>
-</div>
-<div class="d-flex gap-2">
-<a class="btn btn-outline-primary" href="/gestionnaire/approbations"><i class="bi bi-check2-square me-1"></i>Approuver des feuilles</a>
-<a class="btn btn-primary" href="/gestionnaire/projet-formulaire"><i class="bi bi-plus-lg me-1"></i>Nouveau projet</a>
-</div>
-</div>
-<div class="row g-3 mb-4">
-<div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-green"><i class="bi bi-folder2-open"></i></span>
-<div><div class="kpi-value">0</div><div class="kpi-label">Projets actifs</div></div>
-</div></div></div>
-<div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-violet"><i class="bi bi-list-task"></i></span>
-<div><div class="kpi-value">0</div><div class="kpi-label">Tâches ouvertes</div></div>
-</div></div></div>
-<div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/gestionnaire/approbations"><div class="card-body kpi">
-<span class="kpi-icon tone-amber"><i class="bi bi-hourglass-split"></i></span>
-<div><div class="kpi-value">0</div><div class="kpi-label">Feuilles à approuver</div></div>
-</div></a></div>
-<div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/gestionnaire/estime-reel"><div class="card-body kpi">
-<span class="kpi-icon tone-red"><i class="bi bi-exclamation-triangle"></i></span>
-<div><div class="kpi-value">0</div><div class="kpi-label">Tâches en dépassement</div></div>
-</div></a></div>
-</div>
-<div class="row g-3">
-<div class="col-xl-8">
-<div class="card h-100">
-<div class="card-header d-flex justify-content-between align-items-center">
-<span>Projets récents</span>
-<a class="small" href="/gestionnaire/projets">Voir tous les projets</a>
-</div>
-<div class="table-responsive">
-<table class="table table-hover">
-<thead><tr><th>Code</th><th>Projet</th><th>Statut</th><th style="width:34%">Avancement</th></tr></thead>
-<tbody>
-<tr><td class="empty-state" colspan="4"><i class="bi bi-folder2"></i>Aucun projet pour le moment.</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-<div class="col-xl-4">
-<div class="card h-100">
-<div class="card-header">Répartition des projets</div>
-<ul class="list-group list-group-flush">
-<li class="list-group-item d-flex justify-content-between"><span class="statut statut-actif">Actifs</span><strong class="tabular">0</strong></li>
-<li class="list-group-item d-flex justify-content-between"><span class="statut statut-en-attente">En attente</span><strong class="tabular">0</strong></li>
-<li class="list-group-item d-flex justify-content-between"><span class="statut statut-complete">Complétés</span><strong class="tabular">0</strong></li>
-<li class="list-group-item d-flex justify-content-between"><span class="statut statut-retard">Échéance dépassée</span><strong class="tabular">0</strong></li>
-</ul>
-<div class="card-body pt-2"><p class="legende-chiffres mb-0">« Échéance dépassée » : projet actif dont la date d’échéance est passée.</p></div>
-</div>
-</div>
-</div>
-</main>
-</div>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+
+            <div class="page-head">
+                <div>
+                    <h1>Bonjour, <span th:text="${utilisateurConnecte.prenom}">Siba</span></h1>
+                    <p>Semaine du <span th:text="${semaine}">2 novembre 2026</span></p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-primary" href="/gestionnaire/approbations"><i class="bi bi-check2-square me-1"></i>Approuver des feuilles</a>
+                    <a class="btn btn-primary" href="/gestionnaire/projet-formulaire"><i class="bi bi-plus-lg me-1"></i>Nouveau projet</a>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/gestionnaire/projets?mesProjets=true&amp;statut=ACTIF"><div class="card-body kpi">
+                    <span class="kpi-icon tone-green"><i class="bi bi-folder2-open"></i></span>
+                    <div><div class="kpi-value" th:text="${nbActifs}">0</div><div class="kpi-label">Projets actifs</div></div>
+                </div></a></div>
+                <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                    <span class="kpi-icon tone-violet"><i class="bi bi-list-task"></i></span>
+                    <div><div class="kpi-value" th:text="${nbTachesOuvertes}">0</div><div class="kpi-label">Tâches ouvertes</div></div>
+                </div></div></div>
+                <div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/gestionnaire/approbations"><div class="card-body kpi">
+                    <span class="kpi-icon tone-amber"><i class="bi bi-hourglass-split"></i></span>
+                    <div><div class="kpi-value" th:text="${nbApprobations}">0</div><div class="kpi-label">Feuilles à approuver</div></div>
+                </div></a></div>
+                <div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/gestionnaire/estime-reel"><div class="card-body kpi">
+                    <span class="kpi-icon tone-red"><i class="bi bi-exclamation-triangle"></i></span>
+                    <div><div class="kpi-value" th:text="${nbTachesDepassement}">0</div><div class="kpi-label">Tâches en dépassement</div></div>
+                </div></a></div>
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-xl-8">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Mes projets</span>
+                            <a class="small" href="/gestionnaire/projets">Voir tous les projets</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>Code</th><th>Projet</th><th>Statut</th><th class="text-end">Budget</th><th>Échéance</th></tr></thead>
+                                <tbody>
+                                <tr th:each="p : ${projetsRecents}">
+                                    <td><code th:text="${p.codeProjet}">PRJ-001</code></td>
+                                    <td class="fw-semibold" th:text="${p.titre}">Nom</td>
+                                    <td>
+                                        <span th:class="${p.statutProjet.css}" th:text="${p.statutProjet.libelle}">Actif</span>
+                                        <span class="statut statut-retard ms-1" th:if="${p.enRetard}">En retard</span>
+                                    </td>
+                                    <td class="text-end tabular" th:text="${p.heuresEstimeesTotales != null} ? ${#numbers.formatDecimal(p.heuresEstimeesTotales, 1, 1)} + ' h' : '—'">0 h</td>
+                                    <td th:text="${p.dateEcheance != null} ? ${#temporals.format(p.dateEcheance, 'yyyy-MM-dd')} : '—'">2026-12-01</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(projetsRecents)}">
+                                    <td class="empty-state" colspan="5"><i class="bi bi-folder2"></i>Aucun projet pour le moment.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4">
+                    <div class="card h-100">
+                        <div class="card-header">Répartition de mes projets</div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between"><span class="statut statut-actif">Actifs</span><strong class="tabular" th:text="${nbActifs}">0</strong></li>
+                            <li class="list-group-item d-flex justify-content-between"><span class="statut statut-en-attente">En attente</span><strong class="tabular" th:text="${nbEnAttente}">0</strong></li>
+                            <li class="list-group-item d-flex justify-content-between"><span class="statut statut-complete">Complétés</span><strong class="tabular" th:text="${nbCompletes}">0</strong></li>
+                            <li class="list-group-item d-flex justify-content-between"><span class="statut statut-retard">Échéance dépassée</span><strong class="tabular" th:text="${nbEnRetard}">0</strong></li>
+                        </ul>
+                        <div class="card-body pt-2"><p class="legende-chiffres mb-0">« Échéance dépassée » : projet non terminé dont la date d'échéance est passée.</p></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
 </div>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>

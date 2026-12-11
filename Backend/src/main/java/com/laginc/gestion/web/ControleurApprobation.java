@@ -13,7 +13,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** US-17 : le gestionnaire approuve ou rejette les feuilles de temps de ses projets. */
+/**
+ * US-17 : le gestionnaire tranche projet par projet.
+ * Une feuille couvrant trois projets apparaît ici sous trois entrées distinctes,
+ * et ce gestionnaire ne voit que celles qui relèvent de lui.
+ */
 @Controller
 @RequestMapping("/gestionnaire")
 public class ControleurApprobation {
@@ -27,7 +31,7 @@ public class ControleurApprobation {
     @GetMapping("/approbations")
     public String liste(@AuthenticationPrincipal DetailsUtilisateur connecte, Model model) {
         model.addAttribute("utilisateurConnecte", connecte);
-        model.addAttribute("feuilles", service.aApprouver(connecte.getId()));
+        model.addAttribute("approbations", service.aApprouver(connecte.getId()));
         return "gestionnaire/approbations";
     }
 
@@ -37,7 +41,7 @@ public class ControleurApprobation {
                             RedirectAttributes redirection) {
         try {
             service.approuver(id, connecte.getId());
-            redirection.addFlashAttribute("messageSucces", "Feuille approuvée.");
+            redirection.addFlashAttribute("messageSucces", "Heures approuvées pour ce projet.");
         } catch (RegleException e) {
             redirection.addFlashAttribute("messageErreur", e.getMessage());
         }
@@ -51,7 +55,7 @@ public class ControleurApprobation {
                           RedirectAttributes redirection) {
         try {
             service.rejeter(id, connecte.getId(), motif);
-            redirection.addFlashAttribute("messageSucces", "Feuille rejetée, l'employé peut la corriger.");
+            redirection.addFlashAttribute("messageSucces", "Rejeté. L'employé peut corriger sa feuille.");
         } catch (RegleException e) {
             redirection.addFlashAttribute("messageErreur", e.getMessage());
         }

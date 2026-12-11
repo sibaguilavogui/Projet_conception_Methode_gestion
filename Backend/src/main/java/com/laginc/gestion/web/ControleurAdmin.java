@@ -1,10 +1,10 @@
 package com.laginc.gestion.web;
 
+import com.laginc.gestion.modele.StatutCompte;
 import com.laginc.gestion.modele.Utilisateur;
 import com.laginc.gestion.securite.DetailsUtilisateur;
 import com.laginc.gestion.service.FormulaireUtilisateur;
 import com.laginc.gestion.service.RegleException;
-import com.laginc.gestion.service.ServiceCourriel;
 import com.laginc.gestion.service.ServiceUtilisateur;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -17,49 +17,51 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Pages de l'administrateur : tableau de bord et gestion des utilisateurs (sprint 3, points 2, 3 et 4). */
+/** Pages de l'administrateur : tableau de bord et gestion des utilisateurs (US-19). */
 @Controller
 @RequestMapping("/admin")
 public class ControleurAdmin {
 
     private final ServiceUtilisateur service;
-    private final ServiceCourriel courriel;
 
-    public ControleurAdmin(ServiceUtilisateur service, ServiceCourriel courriel) {
+    public ControleurAdmin(ServiceUtilisateur service) {
         this.service = service;
-        this.courriel = courriel;
     }
 
     @GetMapping("/tableau-bord")
     public String tableauBord(Model model) {
-        long total = service.nombreTotal();
-        long actifs = service.nombreActifs();
-        model.addAttribute("nbTotal", total);
-        model.addAttribute("nbActifs", actifs);
-        model.addAttribute("nbDesactives", total - actifs);
+        model.addAttribute("nbTotal", service.nombreTotal());
+        model.addAttribute("nbEnAttente", service.nombreParStatut(StatutCompte.EN_ATTENTE));
+        model.addAttribute("nbActifs", service.nombreParStatut(StatutCompte.ACTIF));
+        model.addAttribute("nbDesactives", service.nombreParStatut(StatutCompte.DESACTIVE));
         model.addAttribute("nbAdmins", service.nombreParRole("ADMIN"));
         model.addAttribute("nbGestionnaires", service.nombreParRole("GESTIONNAIRE"));
         model.addAttribute("nbEmployes", service.nombreParRole("EMPLOYE"));
         return "admin/tableau-bord";
     }
 
-    /** Liste des utilisateurs lue dans la base (point 3). */
+    /** Liste des comptes lue dans la base. */
     @GetMapping("/utilisateurs")
     public String utilisateurs(@RequestParam(name = "q", required = false) String q,
                                @RequestParam(name = "role", required = false) String role,
+                               @RequestParam(name = "statut", required = false) String statut,
                                Model model) {
-        model.addAttribute("utilisateurs", service.lister(q, role));
+        model.addAttribute("utilisateurs", service.lister(q, role, statut));
+        model.addAttribute("enAttente", service.lister(null, null, "EN_ATTENTE"));
         model.addAttribute("q", q);
         model.addAttribute("role", role);
+        model.addAttribute("statut", statut);
         return "admin/utilisateurs";
     }
 
-    /** Création d'un compte, validée par le serveur et la base (point 2). */
+    /** Création directe par l'administrateur : le compte est actif tout de suite. */
     @PostMapping("/utilisateurs")
     public String creer(@ModelAttribute FormulaireUtilisateur formulaire, RedirectAttributes redirection) {
         try {
             Utilisateur u = service.creer(formulaire);
-            redirection.addFlashAttribute("messageSucces", "Le compte de " + u.getNomComplet() + " a été créé.");
+            redirection.addFlashAttribute("messageSucces",
+                    "Le compte de " + u.getNomComplet() + " a été créé et activé. "
+                            + "Transmettez-lui le mot de passe que vous venez de choisir.");
         } catch (RegleException e) {
             renvoyerFormulaire(redirection, e, formulaire, "/admin/utilisateurs", "creer");
         }
@@ -78,25 +80,27 @@ public class ControleurAdmin {
         return "redirect:/admin/utilisateurs";
     }
 
-    @PostMapping("/utilisateurs/{id}/actif")
-    public String changerActif(@PathVariable("id") Long id, @RequestParam("actif") boolean actif,
-                               @AuthenticationPrincipal DetailsUtilisateur connecte, RedirectAttributes redirection) {
+    /** Approbation d'une demande : l'administrateur attribue le rôle définitif. */
+    @PostMapping("/utilisateurs/{id}/activer")
+    public String activer(@PathVariable("id") Long id, @RequestParam("role") String role,
+                          @AuthenticationPrincipal DetailsUtilisateur connecte, RedirectAttributes redirection) {
         try {
-            service.changerActif(id, actif, connecte.getId());
-            redirection.addFlashAttribute("messageSucces", actif ? "Le compte a été réactivé." : "Le compte a été désactivé.");
+            Utilisateur u = service.activer(id, role, connecte.getId());
+            redirection.addFlashAttribute("messageSucces",
+                    "Le compte de " + u.getNomComplet() + " est activé avec le rôle « " + u.getLibelleRole() + " ».");
         } catch (RegleException e) {
             redirection.addFlashAttribute("messageErreur", e.getMessage());
         }
         return "redirect:/admin/utilisateurs";
     }
 
-    /** Bouton « Courriel » : envoie ses informations de compte à l'utilisateur (point 4). */
-    @PostMapping("/utilisateurs/{id}/courriel")
-    public String envoyerCourriel(@PathVariable("id") Long id, RedirectAttributes redirection) {
+    /** Désactivation ou remise en attente d'un compte. */
+    @PostMapping("/utilisateurs/{id}/statut")
+    public String changerStatut(@PathVariable("id") Long id, @RequestParam("statut") StatutCompte statut,
+                                @AuthenticationPrincipal DetailsUtilisateur connecte, RedirectAttributes redirection) {
         try {
-            Utilisateur u = service.trouver(id);
-            courriel.envoyerInformationsCompte(u);
-            redirection.addFlashAttribute("messageSucces", "Courriel envoyé à " + u.getCourriel() + ".");
+            service.changerStatut(id, statut, connecte.getId());
+            redirection.addFlashAttribute("messageSucces", "Le compte est maintenant « " + statut.getLibelle() + " ».");
         } catch (RegleException e) {
             redirection.addFlashAttribute("messageErreur", e.getMessage());
         }

@@ -1,5 +1,6 @@
 package com.laginc.gestion.depot;
 
+import com.laginc.gestion.modele.StatutCompte;
 import com.laginc.gestion.modele.Utilisateur;
 import java.util.List;
 import java.util.Optional;
@@ -19,7 +20,7 @@ public interface UtilisateurDepot extends JpaRepository<Utilisateur, Long> {
 
     List<Utilisateur> findAllByOrderByNomAscPrenomAsc();
 
-    long countByEstActifTrue();
+    long countByStatutCompte(StatutCompte statutCompte);
 
     @Query(value = "SELECT COUNT(*) FROM utilisateur WHERE id_role = :idRole", nativeQuery = true)
     long compterParRole(@Param("idRole") int idRole);

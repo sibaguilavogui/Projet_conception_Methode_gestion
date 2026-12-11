@@ -58,20 +58,24 @@
 <div><h1>Bonjour, <span th:text="${utilisateurConnecte.prenom}">Admin</span></h1><p>Vue d’ensemble des comptes et des accès à LAG Inc.</p></div>
 <a class="btn btn-primary" href="/admin/utilisateurs"><i class="bi bi-people me-1"></i>Gérer les utilisateurs</a>
 </div>
-<div class="row g-3 mb-4">
-<div class="col-sm-6 col-xl-4"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-green"><i class="bi bi-people"></i></span>
-<div><div class="kpi-value" th:text="${nbTotal}">0</div><div class="kpi-label">Comptes enregistrés</div></div>
-</div></div></div>
-<div class="col-sm-6 col-xl-4"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-green"><i class="bi bi-person-check"></i></span>
-<div><div class="kpi-value" th:text="${nbActifs}">0</div><div class="kpi-label">Comptes actifs</div></div>
-</div></div></div>
-<div class="col-sm-6 col-xl-4"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-amber"><i class="bi bi-person-slash"></i></span>
-<div><div class="kpi-value" th:text="${nbDesactives}">0</div><div class="kpi-label">Comptes désactivés</div></div>
-</div></div></div>
-</div>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+            <span class="kpi-icon tone-green"><i class="bi bi-people"></i></span>
+            <div><div class="kpi-value" th:text="${nbTotal}">0</div><div class="kpi-label">Comptes enregistrés</div></div>
+        </div></div></div>
+        <div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/admin/utilisateurs?statut=EN_ATTENTE"><div class="card-body kpi">
+            <span class="kpi-icon tone-amber"><i class="bi bi-hourglass-split"></i></span>
+            <div><div class="kpi-value" th:text="${nbEnAttente}">0</div><div class="kpi-label">Demandes en attente</div></div>
+        </div></a></div>
+        <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+            <span class="kpi-icon tone-green"><i class="bi bi-person-check"></i></span>
+            <div><div class="kpi-value" th:text="${nbActifs}">0</div><div class="kpi-label">Comptes actifs</div></div>
+        </div></div></div>
+        <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+            <span class="kpi-icon tone-red"><i class="bi bi-person-slash"></i></span>
+            <div><div class="kpi-value" th:text="${nbDesactives}">0</div><div class="kpi-label">Comptes désactivés</div></div>
+        </div></div></div>
+    </div>
 <div class="row g-3">
 <div class="col-lg-7">
 <div class="card h-100"><div class="card-body">
@@ -90,9 +94,8 @@
 <div class="card h-100"><div class="card-body">
 <h2 class="h5 fw-bold mb-3"><i class="bi bi-shield-check text-primary me-2"></i>Rappels de sécurité</h2>
 <ul class="mb-0 ps-3">
-<li class="mb-2">Chaque courriel doit être unique.</li>
-<li class="mb-2">Un rôle est requis pour chaque compte.</li>
-<li class="mb-2">Un compte désactivé ne peut plus se connecter.</li>
+    <li class="mb-2">Chaque courriel doit être unique.</li>
+<li class="mb-2">Un rôle est requis pour chaque compte.</li><li class="mb-2">Un compte doit être approuvé par un administrateur avant de pouvoir se connecter.</li>
 <li>Les mots de passe sont enregistrés hachés (BCrypt).</li>
 </ul>
 </div></div>

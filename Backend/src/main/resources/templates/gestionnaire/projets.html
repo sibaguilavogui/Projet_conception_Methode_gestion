@@ -1,110 +1,146 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>Projets – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Projets – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/gestionnaire/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<a class="nav-link" href="/gestionnaire/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<div class="nav-section">Gestion</div>
-<a class="nav-link active" href="/gestionnaire/projets">
-<i class="bi bi-folder2-open"></i> Projets</a>
-<a class="nav-link" href="/gestionnaire/taches">
-<i class="bi bi-list-task"></i> Tâches</a>
-<a class="nav-link" href="/gestionnaire/modeles">
-<i class="bi bi-files"></i> Modèles</a>
-<a class="nav-link" href="/gestionnaire/approbations">
-<i class="bi bi-check2-square"></i> Approbations
-        <span class="badge rounded-pill text-bg-warning">0</span></a>
-<div class="nav-section">Suivi</div>
-<a class="nav-link" href="/gestionnaire/kanban">
-<i class="bi bi-kanban"></i> Tableau Kanban</a>
-<a class="nav-link" href="/gestionnaire/estime-reel">
-<i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">Projets</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
-<span class="d-none d-sm-block">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/gestionnaire/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/gestionnaire/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <div class="nav-section">Gestion</div>
+            <a class="nav-link active" href="/gestionnaire/projets">
+                <i class="bi bi-folder2-open"></i> Projets</a>
+            <a class="nav-link" href="/gestionnaire/taches">
+                <i class="bi bi-list-task"></i> Tâches</a>
+            <a class="nav-link" href="/gestionnaire/modeles">
+                <i class="bi bi-files"></i> Modèles</a>
+            <a class="nav-link" href="/gestionnaire/approbations">
+                <i class="bi bi-check2-square"></i> Approbations
+                <span class="badge rounded-pill text-bg-warning" th:if="${nbApprobations > 0}"
+                      th:text="${nbApprobations}">0</span></a>
+            <div class="nav-section">Suivi</div>
+            <a class="nav-link" href="/gestionnaire/kanban">
+                <i class="bi bi-kanban"></i> Tableau Kanban</a>
+            <a class="nav-link" href="/gestionnaire/estime-reel">
+                <i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+                        <li aria-current="page" class="breadcrumb-item active">Projets</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+                    <span class="d-none d-sm-block">
 <span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
 </span>
-</div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
-</div>
-</header>
-<main class="content">
-<div class="page-head">
-<div>
-<h1>Projets</h1>
-<p>Vos projets sont modifiables ; ceux des autres gestionnaires sont en lecture seule.</p>
-</div>
-<a class="btn btn-primary" href="/gestionnaire/projet-formulaire">
-<i class="bi bi-plus-lg me-1"></i>Nouveau projet</a>
-</div>
-<div class="card">
-<form action="/gestionnaire/projets" class="card-body border-bottom d-flex flex-wrap gap-2 align-items-center" method="get">
-<div class="input-group" style="max-width: 360px">
-<span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-<input aria-label="Rechercher un projet" class="form-control" name="q" placeholder="Rechercher par code ou nom" type="search"/>
-</div>
-<select aria-label="Filtrer par statut" class="form-select w-auto" data-auto-submit="" name="statut">
-<option value="">Tous les statuts</option>
-<option value="ACTIF">Actif</option>
-<option value="EN_ATTENTE">En attente</option>
-<option value="COMPLETE">Complété</option>
-</select>
-<div class="form-check form-switch ms-2">
-<input class="form-check-input" data-auto-submit="" id="mesProjets" name="mesProjets" role="switch" type="checkbox" value="true"/>
-<label class="form-check-label" for="mesProjets">Mes projets seulement</label>
-</div>
-<button class="btn btn-outline-secondary ms-auto" type="submit">Filtrer</button>
-</form>
-<div class="table-responsive">
-<table class="table table-hover">
-<thead><tr>
-<th>Code</th><th>Nom du projet</th><th>Gestionnaire</th><th>Statut</th>
-<th class="text-end">Heures (réel / budget)</th><th>Échéance</th><th></th></tr></thead>
-<tbody>
-<tr><td class="empty-state" colspan="7"><i class="bi bi-folder2-open"></i>Aucun projet enregistré.</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-<p class="legende-chiffres mt-2">Les projets créés apparaîtront dans cette liste.</p>
-</main>
-</div>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+
+            <div class="alert alert-success" th:if="${messageSucces}"><i class="bi bi-check-circle me-1"></i><span th:text="${messageSucces}">Message</span></div>
+            <div class="alert alert-danger" th:if="${messageErreur}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${messageErreur}">Erreur</span></div>
+
+            <div class="page-head">
+                <div>
+                    <h1>Projets</h1>
+                    <p>Vos projets sont modifiables ; ceux des autres gestionnaires sont en lecture seule.</p>
+                </div>
+                <a class="btn btn-primary" href="/gestionnaire/projet-formulaire">
+                    <i class="bi bi-plus-lg me-1"></i>Nouveau projet</a>
+            </div>
+
+            <div class="card">
+                <form action="/gestionnaire/projets" class="card-body border-bottom d-flex flex-wrap gap-2 align-items-center" method="get">
+                    <div class="input-group" style="max-width: 360px">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input aria-label="Rechercher un projet" class="form-control" name="q" placeholder="Rechercher par code ou nom" th:value="${q}" type="search"/>
+                    </div>
+                    <select aria-label="Filtrer par statut" class="form-select w-auto" data-auto-submit="" name="statut">
+                        <option value="">Tous les statuts</option>
+                        <option th:selected="${statut == 'ACTIF'}" value="ACTIF">Actif</option>
+                        <option th:selected="${statut == 'EN_ATTENTE'}" value="EN_ATTENTE">En attente</option>
+                        <option th:selected="${statut == 'COMPLETE'}" value="COMPLETE">Complété</option>
+                    </select>
+                    <div class="form-check form-switch ms-2">
+                        <input class="form-check-input" data-auto-submit="" id="mesProjets" name="mesProjets" role="switch" th:checked="${mesProjets}" type="checkbox" value="true"/>
+                        <label class="form-check-label" for="mesProjets">Mes projets seulement</label>
+                    </div>
+                    <button class="btn btn-outline-secondary ms-auto" type="submit">Filtrer</button>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr>
+                            <th>Code</th><th>Nom du projet</th><th>Gestionnaire</th><th>Statut</th>
+                            <th class="text-end">Budget</th><th>Échéance</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${projets}">
+                            <td><code th:text="${p.codeProjet}">PRJ-001</code></td>
+                            <td class="fw-semibold" th:text="${p.titre}">Nom</td>
+                            <td th:text="${p.gestionnaire.nomComplet}">Gestionnaire</td>
+                            <td>
+                                <span th:class="${p.statutProjet.css}" th:text="${p.statutProjet.libelle}">Actif</span>
+                                <span class="statut statut-retard ms-1" th:if="${p.enRetard}">En retard</span>
+                            </td>
+                            <td class="text-end tabular" th:text="${p.heuresEstimeesTotales != null} ? ${#numbers.formatDecimal(p.heuresEstimeesTotales, 1, 1)} + ' h' : '—'">0 h</td>
+                            <td th:classappend="${p.enRetard} ? 'text-danger fw-semibold'"
+                                th:text="${p.dateEcheance != null} ? ${#temporals.format(p.dateEcheance, 'yyyy-MM-dd')} : '—'">2026-12-01</td>
+                            <td class="text-end text-nowrap">
+                                <th:block th:if="${p.estGerePar(utilisateurConnecte.id)}">
+                                    <a class="btn btn-sm btn-light" th:href="@{/gestionnaire/projet-formulaire/{id}(id=${p.idProjet})}">
+                                        <i class="bi bi-pencil me-1"></i>Modifier</a>
+                                    <form class="d-inline" method="post"
+                                          th:action="@{/gestionnaire/projets/{id}/modele(id=${p.idProjet})}">
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                                title="Enregistrer comme modèle"><i class="bi bi-files"></i></button>
+                                    </form>
+                                    <form class="d-inline" method="post" th:action="@{/gestionnaire/projets/{id}/supprimer(id=${p.idProjet})}">
+                                        <button class="btn btn-sm btn-outline-danger" data-confirmer="Supprimer définitivement ce projet ?" type="submit">
+                                            <i class="bi bi-trash me-1"></i>Supprimer</button>
+                                    </form>
+                                </th:block>
+                                <span class="small text-secondary" th:unless="${p.estGerePar(utilisateurConnecte.id)}">
+<i class="bi bi-eye"></i> Lecture seule</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(projets)}"><td class="empty-state" colspan="7"><i class="bi bi-folder2-open"></i>Aucun projet enregistré.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <p class="legende-chiffres mt-2">Un projet actif ne peut pas être supprimé : passez-le en attente ou complété d'abord.</p>
+        </main>
+    </div>
 </div>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>

@@ -1,15 +1,17 @@
 package com.laginc.gestion.modele;
 
 /**
- * États d'une tâche (US-04).
- * Une tâche TERMINEE n'accepte plus de saisie d'heures (US-08).
+ * Colonnes du tableau Kanban, qui servent aussi de statut de tâche (US-04).
+ * La saisie d'heures reste ouverte jusqu'en revue incluse ; elle se ferme
+ * quand la tâche passe à FINI (US-08).
  */
 public enum StatutTache {
 
-    ACTIVE("Active", "statut statut-active"),
-    EN_ATTENTE("En attente", "statut statut-en-attente"),
-    EN_REVISION("En révision", "statut statut-en-revision"),
-    TERMINEE("Terminée", "statut statut-terminee");
+    BACKLOG("Backlog", "statut statut-en-attente"),
+    PRET("Prêt", "statut statut-en-attente"),
+    EN_COURS("En cours", "statut statut-active"),
+    EN_REVUE("En revue", "statut statut-en-revision"),
+    FINI("Fini", "statut statut-terminee");
 
     private final String libelle;
     private final String css;

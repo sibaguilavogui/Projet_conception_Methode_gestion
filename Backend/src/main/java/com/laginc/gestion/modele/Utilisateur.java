@@ -4,6 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -46,8 +48,12 @@ public abstract class Utilisateur {
     @Column(name = "mot_de_passe_hash", nullable = false)
     private String motDePasseHash;
 
-    @Column(name = "est_actif", nullable = false)
-    private boolean estActif = true;
+    /** Remplace l'ancien est_actif : trois états au lieu de deux. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "statut_compte", nullable = false, length = 20)
+    private StatutCompte statutCompte = StatutCompte.EN_ATTENTE;
+
+
 
     /** Association « possède » vers ROLE (lecture seule : la colonne sert aussi au discriminant). */
     @ManyToOne(fetch = FetchType.EAGER)
@@ -68,6 +74,16 @@ public abstract class Utilisateur {
     /** Classe CSS du badge de rôle (voir app.css). */
     public abstract String getRoleCss();
 
+    /**
+     * US-05 et US-06 : cet utilisateur a-t-il le droit de toucher à ce projet ?
+     * Chaque rôle répond pour lui-même : c'est ici que vit le contrôle d'accès,
+     * et non dans une comparaison de chaînes éparpillée dans les services.
+     */
+    public abstract boolean peutModifier(Projet projet);
+
+    /** US-17 : cette feuille de temps relève-t-elle de cet utilisateur ? */
+    public abstract boolean peutApprouver(FeuilleTemps feuille);
+
     // ---------------- méthodes communes ----------------
 
     public String getNomComplet() {
@@ -80,10 +96,14 @@ public abstract class Utilisateur {
         return (p + n).toUpperCase();
     }
 
-    /** Un compte désactivé ne peut plus se connecter. */
+    /** Seul un compte approuvé peut se connecter. */
     public boolean peutSeConnecter() {
-        return estActif;
+        return statutCompte == StatutCompte.ACTIF;
     }
+
+    public boolean isEnAttente()  { return statutCompte == StatutCompte.EN_ATTENTE; }
+    public boolean isActif()      { return statutCompte == StatutCompte.ACTIF; }
+    public boolean isDesactive()  { return statutCompte == StatutCompte.DESACTIVE; }
 
     // ---------------- accesseurs ----------------
 
@@ -96,7 +116,7 @@ public abstract class Utilisateur {
     public void setCourriel(String courriel) { this.courriel = courriel; }
     public String getMotDePasseHash() { return motDePasseHash; }
     public void setMotDePasseHash(String motDePasseHash) { this.motDePasseHash = motDePasseHash; }
-    public boolean isEstActif() { return estActif; }
-    public void setEstActif(boolean estActif) { this.estActif = estActif; }
+    public StatutCompte getStatutCompte() { return statutCompte; }
+    public void setStatutCompte(StatutCompte statutCompte) { this.statutCompte = statutCompte;}
     public Role getRole() { return role; }
 }

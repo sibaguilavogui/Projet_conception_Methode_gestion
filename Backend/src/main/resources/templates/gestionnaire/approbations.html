@@ -29,8 +29,8 @@
                 <i class="bi bi-files"></i> Modèles</a>
             <a class="nav-link active" href="/gestionnaire/approbations">
                 <i class="bi bi-check2-square"></i> Approbations
-                <span class="badge rounded-pill text-bg-warning" th:text="${#lists.size(feuilles)}">0</span></a>
-            <div class="nav-section">Suivi</div>
+                <span class="badge rounded-pill text-bg-warning" th:if="${nbApprobations > 0}"
+                      th:text="${nbApprobations}">0</span></a>            <div class="nav-section">Suivi</div>
             <a class="nav-link" href="/gestionnaire/kanban">
                 <i class="bi bi-kanban"></i> Tableau Kanban</a>
             <a class="nav-link" href="/gestionnaire/estime-reel">
@@ -72,45 +72,45 @@
             <div class="page-head">
                 <div>
                     <h1>Approbations</h1>
-                    <p>Feuilles de temps soumises sur vos projets. Une feuille approuvée est verrouillée (US-17).</p>
+                    <p>Une feuille couvrant plusieurs projets se présente ici une fois par projet. Vous ne tranchez que les vôtres (US-17).</p>
                 </div>
             </div>
 
-            <div class="card mb-3" th:each="f : ${feuilles}">
+            <div class="card mb-3" th:each="a : ${approbations}">
                 <div class="card-body d-flex flex-wrap align-items-center gap-3">
-                    <span class="avatar" th:text="${f.employe.initiales}">ID</span>
+                    <span class="avatar" th:text="${a.feuille.employe.initiales}">ID</span>
                     <div>
-                        <div class="fw-semibold" th:text="${f.employe.nomComplet}">Ibrahima Diallo</div>
-                        <div class="small text-secondary" th:text="${f.libellePeriode}">Du … au …</div>
+                        <div class="fw-semibold" th:text="${a.feuille.employe.nomComplet}">Ibrahima Diallo</div>
+                        <div class="small text-secondary" th:text="${a.feuille.libellePeriode}">Du … au …</div>
                     </div>
                     <div class="ms-md-4">
                         <div class="small text-secondary">Projet</div>
-                        <div><code th:text="${f.projet.codeProjet}">PRJ-001</code>
-                            <span class="ms-1" th:text="${f.projet.titre}">Titre</span></div>
+                        <div><code th:text="${a.projet.codeProjet}">PRJ-001</code>
+                            <span class="ms-1" th:text="${a.projet.titre}">Titre</span></div>
                     </div>
                     <div class="ms-md-4">
-                        <div class="small text-secondary">Total déclaré</div>
-                        <div class="tabular fw-semibold" th:text="${#numbers.formatDecimal(f.totalHeures, 1, 1)} + ' h'">0 h</div>
+                        <div class="small text-secondary">Heures sur ce projet</div>
+                        <div class="tabular fw-semibold" th:text="${#numbers.formatDecimal(a.totalHeures, 1, 1)} + ' h'">0 h</div>
                     </div>
                     <div class="ms-auto d-flex gap-2">
                         <button class="btn btn-outline-secondary" data-bs-toggle="collapse" type="button"
-                                th:attr="data-bs-target='#detail-' + ${f.idFeuille}">
+                                th:attr="data-bs-target='#detail-' + ${a.idApprobation}">
                             <i class="bi bi-list-ul me-1"></i>Détail</button>
-                        <form method="post" th:action="@{/gestionnaire/approbations/{id}/approuver(id=${f.idFeuille})}">
+                        <form method="post" th:action="@{/gestionnaire/approbations/{id}/approuver(id=${a.idApprobation})}">
                             <button class="btn btn-success" type="submit"><i class="bi bi-check-lg me-1"></i>Approuver</button>
                         </form>
                     </div>
                 </div>
 
-                <div class="collapse" th:id="'detail-' + ${f.idFeuille}">
+                <div class="collapse" th:id="'detail-' + ${a.idApprobation}">
                     <div class="table-responsive border-top">
                         <table class="table table-sm mb-0">
                             <thead><tr>
                                 <th>Jour</th><th>Tâche</th><th>Note</th><th class="text-end">Heures</th>
                             </tr></thead>
                             <tbody>
-                            <tr th:each="s : ${f.saisies}">
-                                <td class="tabular" th:text="${s.dateSaisie}">2026-11-24</td>
+                            <tr th:each="s : ${a.feuille.getSaisiesDuProjet(a.projet.idProjet)}">
+                                <td th:text="${s.libelleJour}">lun 24 nov.</td>
                                 <td th:text="${s.tache.nomTache}">Conception</td>
                                 <td class="small text-secondary" th:text="${s.commentaire}"></td>
                                 <td class="text-end tabular" th:text="${#numbers.formatDecimal(s.heuresTravaillees, 1, 1)} + ' h'">0 h</td>
@@ -119,11 +119,11 @@
                         </table>
                     </div>
                     <form class="card-body border-top d-flex flex-wrap gap-2 align-items-end"
-                          method="post" th:action="@{/gestionnaire/approbations/{id}/rejeter(id=${f.idFeuille})}">
+                          method="post" th:action="@{/gestionnaire/approbations/{id}/rejeter(id=${a.idApprobation})}">
                         <div class="flex-grow-1">
-                            <label class="form-label" th:for="'motif-' + ${f.idFeuille}">Motif du rejet *</label>
+                            <label class="form-label" th:for="'motif-' + ${a.idApprobation}">Motif du rejet *</label>
                             <input class="form-control" maxlength="255" name="motif" required=""
-                                   placeholder="Expliquez ce qui doit être corrigé" th:id="'motif-' + ${f.idFeuille}"/>
+                                   placeholder="Expliquez ce qui doit être corrigé" th:id="'motif-' + ${a.idApprobation}"/>
                         </div>
                         <button class="btn btn-outline-danger" type="submit">
                             <i class="bi bi-x-lg me-1"></i>Rejeter</button>
@@ -131,8 +131,8 @@
                 </div>
             </div>
 
-            <div class="card" th:if="${#lists.isEmpty(feuilles)}">
-                <div class="card-body empty-state"><i class="bi bi-check2-square"></i>Aucune feuille en attente d'approbation.</div>
+            <div class="card" th:if="${#lists.isEmpty(approbations)}">
+                <div class="card-body empty-state"><i class="bi bi-check2-square"></i>Aucune feuille en attente sur vos projets.</div>
             </div>
         </main>
     </div>
