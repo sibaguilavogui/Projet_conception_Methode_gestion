@@ -18,9 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Modèles de projets : un squelette de tâches réutilisable.
- * Un modèle naît toujours d'une copie, jamais d'une bascule : basculer un projet
- * existant le sortirait des listes et emporterait ses heures avec lui.
+ * Modèles de projets : un squelette de tâches réutilisable (US-14, US-15, US-16).
+ * Un modèle naît toujours d'une copie, jamais d'une bascule.
  */
 @Service
 public class ServiceModele {
@@ -35,7 +34,6 @@ public class ServiceModele {
         this.utilisateurs = utilisateurs;
     }
 
-    // ------------------------------------------------------------------ lecture
 
     @Transactional(readOnly = true)
     public List<Projet> lister() {
@@ -60,7 +58,7 @@ public class ServiceModele {
         return taches.findByProjetIdProjetOrderByIdTacheAsc(idProjet).size();
     }
 
-    /** Somme des enveloppes des tâches racines : le poids réel du modèle. */
+    /** Somme des enveloppes des tâches racines. */
     @Transactional(readOnly = true)
     public BigDecimal heuresRacines(Long idProjet) {
         BigDecimal total = BigDecimal.ZERO;
@@ -72,9 +70,8 @@ public class ServiceModele {
         return total;
     }
 
-    // ------------------------------------------------------------------ écriture
 
-    /** Première porte d'entrée : figer un projet existant en modèle, sans y toucher. */
+    /** US-14 : fige un projet existant en modèle, sans le modifier. */
     @Transactional
     public Projet enregistrerCommeModele(Long idSource, Long idConnecte) {
         Projet source = projets.findById(idSource)
@@ -93,7 +90,7 @@ public class ServiceModele {
                 source.getTitre() + " (modèle)", true, null, gestionnaire(idConnecte));
     }
 
-    /** Seconde porte d'entrée : démarrer un vrai projet depuis un modèle. */
+    /** US-15 : crée un projet à partir d'un modèle. */
     @Transactional
     public Projet creerDepuisModele(Long idModele, String code, String titre,
                                     String dateEcheance, Long idConnecte) {
@@ -126,10 +123,7 @@ public class ServiceModele {
         return copier(modele, nouveauCode, nouveauTitre, false, echeance, gestionnaire(idConnecte));
     }
 
-    /**
-     * US-16 : la confirmation stricte est revérifiée ici et pas seulement dans
-     * la fenêtre du navigateur — ENF-05, masquer ou bloquer un bouton ne suffit pas.
-     */
+    /** US-16 : la confirmation est revérifiée ici, pas seulement dans le navigateur. */
     @Transactional
     public String supprimer(Long idModele, String confirmation, Long idConnecte) {
         Projet modele = trouver(idModele);
@@ -153,12 +147,10 @@ public class ServiceModele {
         return code;
     }
 
-    // ------------------------------------------------------------------ copie
 
     /**
-     * Ce qui se copie : titre, description, budget et tout l'arbre des tâches
-     * avec leurs heures. Ce qui ne se copie pas : affectations, statuts de tâches,
-     * dates et heures saisies. Un modèle est un squelette, pas un fantôme.
+     * Se copient : titre, description, budget et l'arbre des tâches avec leurs heures.
+     * Ne se copient pas : affectations, statuts, dates et heures saisies.
      */
     private Projet copier(Projet source, String code, String titre, boolean modele,
                           LocalDate echeance, Utilisateur gestionnaire) {
@@ -198,7 +190,6 @@ public class ServiceModele {
         }
     }
 
-    // ------------------------------------------------------------------ outils
 
     private Utilisateur gestionnaire(Long idConnecte) {
         Utilisateur u = utilisateurs.findById(idConnecte)

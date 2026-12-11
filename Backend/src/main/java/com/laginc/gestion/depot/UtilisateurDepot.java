@@ -26,8 +26,8 @@ public interface UtilisateurDepot extends JpaRepository<Utilisateur, Long> {
     long compterParRole(@Param("idRole") int idRole);
 
     /**
-     * Change le rôle d'un utilisateur. JPA ne peut pas changer la classe d'un objet
-     * (Employe -> GestionnaireProjet), on met donc directement la colonne à jour.
+     * JPA ne peut pas changer la classe d'un objet (Employe -> GestionnaireProjet),
+     * d'où la mise à jour directe de la colonne.
      */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "UPDATE utilisateur SET id_role = :idRole WHERE id_utilisateur = :id", nativeQuery = true)

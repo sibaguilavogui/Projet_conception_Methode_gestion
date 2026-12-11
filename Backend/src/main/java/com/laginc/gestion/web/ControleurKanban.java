@@ -61,9 +61,8 @@ public class ControleurKanban {
                     .toList()));
         }
 
-        // US-13 : l'avancement affiché ici est celui de tout le reste de
-        // l'application — pondéré par les heures, sur les tâches racines.
-        // Le compter en cartes donnerait un autre chiffre pour le même projet.
+        // US-13 : même calcul que partout ailleurs, pondéré par les heures
+        // sur les tâches racines. En cartes, le chiffre serait différent.
         Progression progression = idProjet == null
                 ? null
                 : suivi.suiviDe(projets.trouver(idProjet)).getProgression();
@@ -73,17 +72,15 @@ public class ControleurKanban {
         model.addAttribute("idProjet", idProjet);
         model.addAttribute("colonnes", colonnes);
         model.addAttribute("nbTaches", tachesDuProjet.size());
-        // Fait complémentaire, et non un second pourcentage : il saute aux yeux
-        // quand une tâche traîne alors que l'avancement affiche 100 %.
+        // Complément de l'avancement, pas un second pourcentage.
         model.addAttribute("nbFinies", tachesDuProjet.stream().filter(Tache::isTerminee).count());
         model.addAttribute("progression", progression);
         return "gestionnaire/kanban";
     }
 
     /**
-     * Appelé par kanban.js au relâchement d'une carte.
-     * Réponse vide si tout va bien, message court en texte brut sinon :
-     * c'est ce que le script affiche avant de remettre la carte en place.
+     * Appelé par kanban.js au relâchement d'une carte. Réponse vide si tout va bien,
+     * message court en texte brut sinon : le script l'affiche et remet la carte en place.
      */
     @PostMapping(value = "/taches/{id}/statut", produces = MediaType.TEXT_PLAIN_VALUE)
     @ResponseBody

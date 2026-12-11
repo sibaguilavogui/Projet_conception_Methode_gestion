@@ -73,7 +73,6 @@
             <div class="page-head">
                 <div>
                     <h1>Projets</h1>
-                    <p>Vos projets sont modifiables ; ceux des autres gestionnaires sont en lecture seule.</p>
                 </div>
                 <a class="btn btn-primary" href="/gestionnaire/projet-formulaire">
                     <i class="bi bi-plus-lg me-1"></i>Nouveau projet</a>
@@ -122,7 +121,7 @@
                                     <form class="d-inline" method="post"
                                           th:action="@{/gestionnaire/projets/{id}/modele(id=${p.idProjet})}">
                                         <button class="btn btn-sm btn-outline-secondary" type="submit"
-                                                title="Enregistrer comme modèle"><i class="bi bi-files"></i></button>
+                                                title="En faire un modèle"><i class="bi bi-files"></i></button>
                                     </form>
                                     <form class="d-inline" method="post" th:action="@{/gestionnaire/projets/{id}/supprimer(id=${p.idProjet})}">
                                         <button class="btn btn-sm btn-outline-danger" data-confirmer="Supprimer définitivement ce projet ?" type="submit">
@@ -133,12 +132,11 @@
 <i class="bi bi-eye"></i> Lecture seule</span>
                             </td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(projets)}"><td class="empty-state" colspan="7"><i class="bi bi-folder2-open"></i>Aucun projet enregistré.</td></tr>
+                        <tr th:if="${#lists.isEmpty(projets)}"><td class="empty-state" colspan="7"><i class="bi bi-folder2-open"></i>Aucun projet.</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <p class="legende-chiffres mt-2">Un projet actif ne peut pas être supprimé : passez-le en attente ou complété d'abord.</p>
         </main>
     </div>
 </div>

@@ -61,8 +61,6 @@
             <div class="page-head">
                 <div>
                     <h1>Mes tâches</h1>
-                    <p>Les tâches sur lesquelles votre gestionnaire vous a affecté, avec les heures
-                        estimées et celles que vous avez réellement déclarées. Consultation seule.</p>
                 </div>
                 <a class="btn btn-primary" href="/employe/feuille-temps">
                     <i class="bi bi-calendar-week me-1"></i>Saisir mes heures</a>
@@ -74,8 +72,8 @@
                         <thead><tr>
                             <th>Tâche</th><th>Projet</th><th>Statut</th>
                             <th class="text-end">Estimé</th>
-                            <th class="text-end" title="Heures déclarées sur la tâche et ses sous-tâches, tous employés confondus — approuvées ou en attente">Réel</th>
-                            <th class="text-end">Écart</th>
+                            <th class="text-end" title="Tâche et sous-tâches">Réel</th>
+                            <th class="text-end" title="Réel moins estimé">Écart</th>
                             <th class="text-end">Échéance du projet</th>
                         </tr></thead>
                         <tbody>
@@ -85,7 +83,7 @@
                                 <div class="small text-secondary" th:if="${s.tache.description != null and !s.tache.description.isEmpty()}"
                                      th:text="${s.tache.description}">…</div>
                                 <div class="small text-secondary" th:unless="${s.tache.sansSousTaches}">
-                                    <i class="bi bi-diagram-2 me-1"></i>Tâche parente : réel et écart cumulent ses heures propres et celles de ses sous-tâches
+                                    <i class="bi bi-diagram-2 me-1"></i>Inclut les sous-tâches
                                 </div>
                             </td>
                             <td><code th:text="${s.tache.projet.codeProjet}">PRJ-001</code>
@@ -95,15 +93,15 @@
                             <td class="text-end tabular fw-semibold" th:text="${#numbers.formatDecimal(s.progression.totalReel, 1, 1)} + ' h'">0 h</td>
                             <td class="text-end tabular">
                                 <span th:class="${s.progression.depassement} ? 'text-danger fw-semibold' : 'text-secondary'"
-                                      th:text="${#numbers.formatDecimal(s.progression.ecart, 1, 1)} + ' h'">0 h</span>
+                                      th:text="${#numbers.formatDecimal(s.progression.ecartTaches, 1, 1)} + ' h'">0 h</span>
                                 <i class="bi bi-exclamation-triangle-fill text-danger ms-1"
                                    th:if="${s.progression.depassement}"
-                                   title="Les heures déclarées dépassent l'estimation"></i>
+                                   title="Dépassement"></i>
                             </td>
                             <td class="text-end" th:text="${s.tache.projet.dateEcheance}">2027-05-31</td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(suivis)}">
-                            <td class="empty-state" colspan="7"><i class="bi bi-list-task"></i>Aucune tâche ne vous est affectée pour l'instant.</td>
+                            <td class="empty-state" colspan="7"><i class="bi bi-list-task"></i>Aucune tâche.</td>
                         </tr>
                         </tbody>
                     </table>

@@ -1,7 +1,4 @@
-/* =====================================================================
-   LAG Inc. – Gestion de projets et du temps
-   Thème de l'application (surcouche de Bootstrap 5)
-   ===================================================================== */
+/* Thème de l'application : surcouche de Bootstrap 5. */
 
 :root {
   --lag-forest: #163b2b;      /* menu latéral */
@@ -35,7 +32,7 @@ a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
 .text-muted { color: var(--lag-muted) !important; }
 .tabular { font-variant-numeric: tabular-nums; }
 
-/* ---------- Structure ---------- */
+/* Structure */
 .app { display: flex; min-height: 100vh; }
 
 .sidebar {
@@ -87,7 +84,7 @@ a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
 .page-head h1 { font-size: 1.45rem; font-weight: 700; margin: 0; }
 .page-head p { margin: .25rem 0 0; color: var(--lag-muted); }
 
-/* ---------- Cartes ---------- */
+/* Cartes */
 .card { border: 1px solid var(--lag-border); border-radius: 10px; box-shadow: 0 1px 2px rgba(22, 35, 59, .04); }
 .card-header { background: #fff; border-bottom: 1px solid var(--lag-border); font-weight: 600; padding: .85rem 1.15rem; }
 .card-body { padding: 1.15rem; }
@@ -101,7 +98,7 @@ a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
 .tone-red   { background: #fbe4e4; color: #b42323; }
 .tone-violet{ background: #ece7fb; color: #5a3fb0; }
 
-/* ---------- Tableaux ---------- */
+/* Tableaux */
 .table { --bs-table-bg: transparent; margin: 0; }
 .table > thead th {
   font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--lag-muted);
@@ -111,7 +108,7 @@ a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
 .table td.tabular, .table td.text-end { white-space: nowrap; }
 .table-hover > tbody > tr:hover > * { --bs-table-bg-state: #f1f8f3; }
 
-/* ---------- Badges de statut ---------- */
+/* Badges de statut */
 .statut { display: inline-flex; align-items: center; gap: .35rem; padding: .22rem .6rem; border-radius: 999px;
   font-size: .76rem; font-weight: 600; white-space: nowrap; }
 .statut::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
@@ -128,19 +125,19 @@ a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
 .role-gestionnaire { background: #e2f4ea; color: #237846; }
 .role-employe { background: #e2f4ea; color: #1e7a46; }
 
-/* ---------- Progression ---------- */
+/* Progression */
 .progress { height: 8px; background: #e8ecf3; border-radius: 99px; }
 .progress-bar { background: var(--lag-primary); }
 .progress-bar.depasse { background: #c93636; }
 
-/* ---------- Arborescence des tâches ---------- */
+/* Arborescence des tâches */
 .tree-row td:first-child { padding-left: calc(.9rem + var(--niveau, 0) * 1.6rem); }
 .tree-row .tree-toggle { color: var(--lag-muted); margin-right: .25rem; }
 .tree-row[data-niveau="0"] .nom-tache { font-weight: 600; }
 .tache-fermee { color: var(--lag-muted); }
 .tache-fermee .nom-tache { text-decoration: line-through; text-decoration-color: #b3bccc; }
 
-/* ---------- Feuille de temps ---------- */
+/* Feuille de temps */
 .feuille th, .feuille td { text-align: center; }
 .feuille th:first-child, .feuille td:first-child { text-align: left; min-width: 240px; }
 .feuille .jour small { display: block; font-weight: 400; text-transform: none; letter-spacing: 0; }
@@ -155,7 +152,7 @@ a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
 .feuille .depassement { color: #b42323; }
 .feuille tfoot td.depassement { background: #fbe4e4; }
 
-/* ---------- Kanban ---------- */
+/* Kanban */
 .kanban { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 1rem; overflow-x: auto; padding-bottom: .5rem; }
 .kanban-col { background: #e9f1eb; border-radius: 10px; padding: .75rem; min-height: 420px; display: flex; flex-direction: column; }
 .kanban-col h2 { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700;
@@ -173,7 +170,7 @@ a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
 .col-revision{ --col-color: #6e4fd0; }
 .col-terminee{ --col-color: #2f9a5d; }
 
-/* ---------- Connexion ---------- */
+/* Connexion */
 .login-page { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
 .login-side { background: var(--lag-forest); color: #c9d3e6; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; }
 .login-side h2 { color: #fff; font-size: 1.9rem; font-weight: 700; max-width: 26rem; line-height: 1.25; }
@@ -183,7 +180,7 @@ a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
 .login-form { display: grid; place-items: center; padding: 2rem; background: #fff; }
 .login-form form { width: 100%; max-width: 380px; }
 
-/* ---------- Divers ---------- */
+/* Divers */
 .empty-state { text-align: center; padding: 2.5rem 1rem; color: var(--lag-muted); }
 .empty-state i { font-size: 2rem; display: block; margin-bottom: .5rem; }
 .legende-chiffres { font-size: .8rem; color: var(--lag-muted); }
@@ -201,7 +198,3 @@ a:hover { color: var(--lag-primary-dark); text-decoration: underline; }
   .feuille th:first-child, .feuille td:first-child { min-width: 170px; }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } }
-
-/* Prototype : sélecteur de vue dans la barre du haut */
-.proto-vues .btn { font-size: .75rem; }
-@media (max-width: 768px) { .proto-vues { display: none; } }

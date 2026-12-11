@@ -114,8 +114,7 @@
                                     <td class="fw-semibold" th:text="${s.projet.titre}">Titre</td>
                                     <td><span th:class="${s.projet.statutProjet.css}" th:text="${s.projet.statutProjet.libelle}">Actif</span></td>
                                     <td>
-                                        <div class="small tabular mb-1" th:text="${s.progression.pourcentAvancement} + ' %'"
-                                             th:title="${s.progression.resteARepartir.signum() > 0} ? ${#numbers.formatDecimal(s.progression.resteARepartir, 1, 1)} + ' h du budget ne sont réparties sur aucune tâche' : 'Tout le budget est réparti sur des tâches'">0 %</div>
+                                        <div class="small tabular mb-1" th:text="${s.progression.pourcentAvancement} + ' %'">0 %</div>
                                         <div class="progress" style="height: 6px">
                                             <div class="progress-bar bg-primary"
                                                  th:style="'width:' + ${s.progression.pourcentAvancement} + '%'"></div>
@@ -123,7 +122,7 @@
                                     </td>
                                 </tr>
                                 <tr th:if="${#lists.isEmpty(suivis)}">
-                                    <td class="empty-state" colspan="4"><i class="bi bi-folder2"></i>Aucun projet pour le moment.</td>
+                                    <td class="empty-state" colspan="4"><i class="bi bi-folder2"></i>Aucun projet.</td>
                                 </tr>
                                 </tbody>
                             </table>

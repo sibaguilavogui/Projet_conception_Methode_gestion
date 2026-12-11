@@ -57,11 +57,11 @@
             <div class="alert alert-danger" th:if="${messageErreur}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${messageErreur}">Erreur</span></div>
 
             <div class="page-head">
-                <div><h1>Administration des utilisateurs</h1><p>Approuvez les demandes, attribuez les rôles et gérez les accès.</p></div>
+                <div><h1>Administration des utilisateurs</h1></div>
                 <button class="btn btn-primary" data-action="/admin/utilisateurs" data-bs-target="#modalUtilisateur" data-bs-toggle="modal" data-mode="creer" type="button"><i class="bi bi-person-plus me-1"></i>Ajouter un utilisateur</button>
             </div>
 
-            <!-- ---------- Demandes en attente d'approbation ---------- -->
+            <!-- Demandes en attente -->
             <div class="card mb-4" th:if="${!#lists.isEmpty(enAttente)}">
                 <div class="card-header d-flex align-items-center gap-2">
                     <i class="bi bi-hourglass-split text-warning"></i>
@@ -94,10 +94,9 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="card-body pt-2"><p class="legende-chiffres mb-0">Choisissez le rôle avant d'activer : c'est lui qui déterminera ce que la personne pourra faire dans l'application.</p></div>
             </div>
 
-            <!-- ---------- Tous les comptes ---------- -->
+            <!-- Tous les comptes -->
             <div class="card">
                 <form action="/admin/utilisateurs" class="card-body border-bottom d-flex flex-wrap gap-2" method="get">
                     <div class="input-group" style="max-width: 320px">
@@ -141,14 +140,13 @@
                                 </form>
                             </td>
                         </tr>
-                        <tr th:if="${#lists.isEmpty(utilisateurs)}"><td class="empty-state" colspan="5"><i class="bi bi-people"></i>Aucun utilisateur trouvé.</td></tr>
+                        <tr th:if="${#lists.isEmpty(utilisateurs)}"><td class="empty-state" colspan="5"><i class="bi bi-people"></i>Aucun utilisateur.</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <p class="legende-chiffres mt-2">Un compte en attente ou désactivé ne peut pas se connecter ; son historique d’heures est conservé.</p>
 
-            <!-- après une erreur, ce bouton invisible rouvre la fenêtre avec ce qui avait été saisi -->
+            <!-- rouvre la fenêtre après une erreur de validation -->
             <button data-bs-target="#modalUtilisateur" data-bs-toggle="modal" hidden="" id="rouvrirFormulaire" th:attr="data-action=${actionRefusee},data-mode=${modeRefuse},data-prenom=${formulaireRefuse.prenom},data-nom=${formulaireRefuse.nom},data-courriel=${formulaireRefuse.courriel},data-role=${formulaireRefuse.role}" th:if="${formulaireRefuse}" type="button"></button>
         </main>
     </div>
@@ -170,8 +168,8 @@
                 </select></div>
             <div class="col-12"><label class="form-label" for="uMotDePasse">Mot de passe initial <span data-mdp-requis="">*</span></label>
                 <input autocomplete="new-password" class="form-control" id="uMotDePasse" minlength="8" name="motDePasse" type="password"/>
-                <div class="form-text" data-mdp-aide="">8 caractères minimum. Il est enregistré sous forme hachée.</div>
-                <div class="form-text">Le compte créé ici est actif immédiatement : transmettez ce mot de passe à la personne.</div></div>
+                <div class="form-text" data-mdp-aide="">8 caractères minimum.</div>
+                <div class="form-text">Compte actif immédiatement.</div></div>
         </div></div>
         <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
             <button class="btn btn-primary" type="submit">Enregistrer</button></div>

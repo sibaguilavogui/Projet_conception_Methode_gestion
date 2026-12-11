@@ -13,9 +13,8 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 /**
- * Décision d'un gestionnaire sur un projet présent dans une feuille de temps.
- * Une feuille couvrant trois projets porte trois lignes : chaque gestionnaire
- * ne tranche que la sienne (US-17).
+ * Décision d'un gestionnaire sur un projet d'une feuille de temps (US-17).
+ * Une feuille couvrant trois projets porte trois décisions par le gestionnaire de chacun des trois projets.
  */
 @Entity
 @Table(name = "approbation_projet")

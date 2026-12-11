@@ -13,8 +13,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Consultation et suivi (US-05, US-07, US-11, US-12) : périmètre visible par
- * un employé, heures réelles face aux estimations, et avancement du travail.
+ * Consultation et suivi (US-05, US-07, US-11, US-12) : périmètre de l'employé,
+ * heures réelles face aux estimations, avancement du travail.
  */
 @Service
 public class ServiceSuivi {
@@ -27,7 +27,6 @@ public class ServiceSuivi {
         this.taches = taches;
     }
 
-    // ------------------------------------------------------------------ heures
 
     /** Toutes les heures déclarées sur une tâche, approuvées ou non. */
     @Transactional(readOnly = true)
@@ -52,7 +51,6 @@ public class ServiceSuivi {
         return zeroSiNul(saisies.totalApprouveProjet(idProjet, StatutApprobation.APPROUVEE));
     }
 
-    // ------------------------------------------------------------------ périmètre
 
     /** US-05 : projets dans lesquels au moins une tâche est affectée à cet employé. */
     @Transactional(readOnly = true)
@@ -66,7 +64,6 @@ public class ServiceSuivi {
                 .toList();
     }
 
-    // ------------------------------------------------------------------ progression
 
     /** US-12 : le projet, puis chacune de ses tâches, avec leurs deux mesures. */
     @Transactional(readOnly = true)
@@ -78,8 +75,7 @@ public class ServiceSuivi {
             lignes.add(new SuiviTache(t, progressionTache(t)));
         }
 
-        // L'avancement se mesure sur les tâches racines : leurs enveloppes couvrent
-        // déjà toute la descendance, les additionner toutes compterait deux fois.
+        // Sur les tâches racines seulement : leurs enveloppes couvrent la descendance.
         BigDecimal faites = BigDecimal.ZERO;
         BigDecimal estimeTaches = BigDecimal.ZERO;
         for (Tache t : arbre) {
@@ -130,9 +126,7 @@ public class ServiceSuivi {
         for (Tache enfant : tache.getSousTaches()) {
             total = total.add(heuresFaites(enfant));
         }
-        // Filet pour les données antérieures à la règle d'enveloppe : des
-        // sous-tâches plus lourdes que leur parent donneraient un avancement
-        // supérieur à 100 %, silencieusement écrêté à l'affichage.
+        // Filet pour les données antérieures à la règle d'enveloppe.
         return total.min(enveloppe(tache));
     }
 

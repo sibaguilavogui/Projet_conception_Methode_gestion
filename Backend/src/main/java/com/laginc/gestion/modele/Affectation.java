@@ -11,10 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 
-/**
- * Lien entre un employé et une tâche (table AFFECTATION, US-03).
- * Un employé peut être affecté à plusieurs tâches.
- */
+/** Lien entre un employé et une tâche (US-03). */
 @Entity
 @Table(name = "affectation")
 public class Affectation {

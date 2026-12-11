@@ -72,7 +72,6 @@
             <div class="page-head">
                 <div>
                     <h1>Approbations</h1>
-                    <p>Une feuille couvrant plusieurs projets se présente ici une fois par projet. Vous ne tranchez que les vôtres (US-17).</p>
                 </div>
             </div>
 
@@ -132,7 +131,7 @@
             </div>
 
             <div class="card" th:if="${#lists.isEmpty(approbations)}">
-                <div class="card-body empty-state"><i class="bi bi-check2-square"></i>Aucune feuille en attente sur vos projets.</div>
+                <div class="card-body empty-state"><i class="bi bi-check2-square"></i>Aucune feuille en attente.</div>
             </div>
         </main>
     </div>

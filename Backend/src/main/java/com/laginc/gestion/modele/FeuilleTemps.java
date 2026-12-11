@@ -25,8 +25,7 @@ import java.util.Map;
 
 /**
  * Feuille de temps hebdomadaire d'un employé (US-08, US-17).
- * Une seule feuille par semaine, qui peut couvrir plusieurs projets ;
- * chaque projet est approuvé séparément par son propre gestionnaire.
+ * Une feuille par semaine ; chaque projet est approuvé séparément.
  */
 @Entity
 @Table(name = "feuille_temps")
@@ -77,9 +76,8 @@ public class FeuilleTemps {
         this.semaineFin = semaineFin;
     }
 
-    // ------------------------------------------------------------ règles
 
-    /** Tant qu'elle n'est pas soumise ou approuvée, l'employé peut la retoucher. */
+    /** Modifiable tant qu'elle est en brouillon ou rejetée. */
     public boolean estModifiable() {
         return statutFeuille == StatutFeuille.BROUILLON || statutFeuille == StatutFeuille.REJETEE;
     }
@@ -153,24 +151,20 @@ public class FeuilleTemps {
     }
 
     /**
-     * US-17 et ENF-12 : dès qu'un projet est parti chez son gestionnaire, ses
-     * heures ne bougent plus. Approuvées, c'est définitif ; en attente de
-     * décision, on ne corrige pas sous les yeux de celui qui examine.
-     *
-     * Seul un projet rejeté rouvre, et lui seul : le rejet d'un projet ne rend
-     * pas les autres projets de la même semaine modifiables.
+     * US-17 : les heures d'un projet sont figées dès la soumission.
+     * Seul un rejet les rouvre, et pour ce projet seulement.
      */
     public boolean projetVerrouille(Long idProjet) {
         ApprobationProjet decision = approbationDuProjet(idProjet);
         return decision != null && !decision.isRejetee();
     }
 
-    /** Même question, pour une ligne précise : pratique à l'affichage. */
+    /** Même question, pour une ligne. */
     public boolean saisieVerrouillee(SaisieTemps saisie) {
         return projetVerrouille(saisie.getTache().getProjet().getIdProjet());
     }
 
-    /** Les lignes encore modifiables, celles dont le projet n'est pas figé. */
+    /** Reste-t-il au moins une ligne modifiable ? */
     public boolean aDesLignesModifiables() {
         return saisies.stream().anyMatch(s -> !saisieVerrouillee(s));
     }
@@ -183,7 +177,6 @@ public class FeuilleTemps {
         return "Du " + semaineDebut.format(JOUR) + " au " + semaineFin.format(JOUR);
     }
 
-    // ------------------------------------------------------------ accesseurs
 
     public Long getIdFeuille() { return idFeuille; }
     public Utilisateur getEmploye() { return employe; }

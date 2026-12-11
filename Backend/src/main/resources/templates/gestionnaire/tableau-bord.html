@@ -119,7 +119,7 @@
                                     <td th:text="${p.dateEcheance != null} ? ${#temporals.format(p.dateEcheance, 'yyyy-MM-dd')} : '—'">2026-12-01</td>
                                 </tr>
                                 <tr th:if="${#lists.isEmpty(projetsRecents)}">
-                                    <td class="empty-state" colspan="5"><i class="bi bi-folder2"></i>Aucun projet pour le moment.</td>
+                                    <td class="empty-state" colspan="5"><i class="bi bi-folder2"></i>Aucun projet.</td>
                                 </tr>
                                 </tbody>
                             </table>
@@ -136,7 +136,6 @@
                             <li class="list-group-item d-flex justify-content-between"><span class="statut statut-complete">Complétés</span><strong class="tabular" th:text="${nbCompletes}">0</strong></li>
                             <li class="list-group-item d-flex justify-content-between"><span class="statut statut-retard">Échéance dépassée</span><strong class="tabular" th:text="${nbEnRetard}">0</strong></li>
                         </ul>
-                        <div class="card-body pt-2"><p class="legende-chiffres mb-0">« Échéance dépassée » : projet non terminé dont la date d'échéance est passée.</p></div>
                     </div>
                 </div>
 

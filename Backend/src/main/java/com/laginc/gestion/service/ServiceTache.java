@@ -36,7 +36,6 @@ public class ServiceTache {
         this.utilisateurs = utilisateurs;
     }
 
-    // ------------------------------------------------------------------ lecture
 
     /**
      * Tâches des projets du gestionnaire, rangées en arbre :
@@ -108,7 +107,6 @@ public class ServiceTache {
                 .toList();
     }
 
-    // ------------------------------------------------------------------ écriture
 
     @Transactional
     public Tache creer(FormulaireTache f, Long idConnecte) {
@@ -126,8 +124,7 @@ public class ServiceTache {
     }
     /**
      * US-04 : déplacement d'une carte du Kanban.
-     * Une tâche parente ne peut pas être finie avant ses sous-tâches, sinon
-     * l'avancement du projet compterait son enveloppe entière comme faite.
+     * Une tâche parente ne peut pas être finie avant ses sous-tâches.
      */
     @Transactional
     public Tache changerStatut(Long id, String statut, Long idConnecte) {
@@ -148,10 +145,7 @@ public class ServiceTache {
         return depot.saveAndFlush(t);
     }
 
-    /**
-     * Supprime la tâche et toute sa descendance.
-     * Retourne le nombre de sous-tâches emportées au passage.
-     */
+    /** Supprime la tâche et sa descendance, et retourne le nombre de sous-tâches. */
     @Transactional
     public int supprimer(Long id, Long idConnecte) {
         Tache t = trouver(id);
@@ -173,17 +167,15 @@ public class ServiceTache {
         }
     }
 
-    // ------------------------------------------------------------------ outils
 
     private void verifierProprietaire(Tache t, Long idConnecte) {
-        // ENF-05 : contrôle côté serveur, pas seulement en cachant un bouton.
-        // C'est le rôle de l'utilisateur qui répond, par polymorphisme.
+        // ENF-05 : contrôle côté serveur, pas seulement un bouton caché.
         if (!connecte(idConnecte).peutModifier(t.getProjet())) {
             throw new RegleException("Vous ne pouvez modifier que les tâches de vos propres projets.");
         }
     }
 
-    /** L'utilisateur connecté, en entité : il faut l'objet pour appeler ses méthodes. */
+    /** L'utilisateur connecté, en entité. */
     private Utilisateur connecte(Long idConnecte) {
         return utilisateurs.findById(idConnecte)
                 .orElseThrow(() -> new RegleException("Utilisateur introuvable."));
@@ -240,14 +232,9 @@ public class ServiceTache {
     }
 
     /**
-     * L'enveloppe d'une tâche couvre ses sous-tâches, plus le travail propre du
-     * parent. Une enveloppe plus petite que ses enfants n'a pas de sens : le
-     * pourcentage d'avancement dépasserait 100 %, et le parent devrait du travail
-     * qu'il ne porte pas.
-     *
-     * Contrainte de planification uniquement. La saisie des heures réelles n'est
-     * jamais bornée par l'estimation : dépasser son estimé est le fait normal que
-     * US-12 sert précisément à mesurer.
+     * L'enveloppe d'une tâche couvre ses sous-tâches plus son travail propre.
+     * Contrainte de planification seulement : les heures réelles ne sont jamais
+     * bornées par l'estimation (US-12).
      */
     private void verifierEnveloppe(Tache t, Tache parente, BigDecimal heures) {
         if (parente != null) {
@@ -283,8 +270,8 @@ public class ServiceTache {
     }
 
     /**
-     * US-03 : les employés d'une sous-tâche se prennent parmi ceux de la tâche parente.
-     * Une parente sans équipe ne restreint rien : le vivier n'est pas encore défini.
+     * US-03 : les employés d'une sous-tâche viennent de sa tâche parente.
+     * Une parente sans équipe ne restreint rien.
      */
     private void verifierVivierParent(Tache parente, List<Long> voulus) {
         if (parente == null) {
@@ -308,9 +295,8 @@ public class ServiceTache {
     }
 
     /**
-     * Symétrique de la règle ci-dessus : on ne retire pas quelqu'un d'une tâche
-     * tant qu'il travaille sur l'une de ses sous-tâches. Vider entièrement une tâche
-     * reste permis, puisqu'une tâche sans équipe ne restreint plus sa descendance.
+     * On ne retire pas quelqu'un d'une tâche tant qu'il travaille sur une
+     * de ses sous-tâches. Vider entièrement une tâche reste permis.
      */
     private void verifierDescendance(Tache t, List<Long> voulus) {
         if (voulus.isEmpty()) {
@@ -330,15 +316,12 @@ public class ServiceTache {
 
     /**
      * US-03 : aligne les affectations sur les cases cochées.
-     * On ne touche pas aux affectations déjà en place : les recréer à l'identique
-     * ferait passer un INSERT avant le DELETE correspondant et violerait
-     * la contrainte d'unicité uq_affectation.
+     * Les affectations déjà en place ne sont pas recréées : l'INSERT passerait
+     * avant le DELETE et violerait uq_affectation.
      */
     private void synchroniserAffectations(Tache t, List<Long> voulus) {
-        // 1. retirer les employés décochés
         t.getAffectations().removeIf(a -> !voulus.contains(a.getEmploye().getIdUtilisateur()));
 
-        // 2. ajouter uniquement les employés nouvellement cochés
         for (Long idEmploye : voulus) {
             boolean dejaAffecte = t.getAffectations().stream()
                     .anyMatch(a -> a.getEmploye().getIdUtilisateur().equals(idEmploye));

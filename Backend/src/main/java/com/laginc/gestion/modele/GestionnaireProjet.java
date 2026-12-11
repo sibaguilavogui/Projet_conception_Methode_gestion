@@ -26,7 +26,7 @@ public class GestionnaireProjet extends Utilisateur {
         return projet != null && projet.estGerePar(getIdUtilisateur());
     }
 
-    /** US-17 : une feuille le concerne dès qu'elle touche l'un de ses projets. */
+    /** US-17 : une feuille le concerne si elle touche un de ses projets. */
     @Override
     public boolean peutApprouver(FeuilleTemps feuille) {
         return feuille != null && feuille.getProjets().stream()

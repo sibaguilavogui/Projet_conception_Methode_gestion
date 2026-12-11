@@ -11,8 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Connexion et contrôle d'accès par rôle.
- * Chaque dossier de pages est réservé à un rôle : un autre rôle reçoit la page « Accès refusé ».
+ * Connexion et contrôle d'accès par rôle : chaque dossier de pages est réservé
+ * à un rôle, les autres reçoivent la page « Accès refusé ».
  */
 @Configuration
 @EnableWebSecurity
@@ -37,7 +37,7 @@ public class ConfigSecurite {
                         .loginProcessingUrl("/connexion")
                         .usernameParameter("courriel")
                         .passwordParameter("motDePasse")
-                        // après la connexion, chaque rôle arrive sur sa propre page d'accueil
+                        // Chaque rôle arrive sur sa propre page d'accueil
                         .successHandler((requete, reponse, auth) -> reponse.sendRedirect(
                                 requete.getContextPath() + ((DetailsUtilisateur) auth.getPrincipal()).getPageAccueil()))
                         .failureHandler((requete, reponse, erreur) -> {

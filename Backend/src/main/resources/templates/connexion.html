@@ -22,7 +22,6 @@
     <section class="login-form">
         <form method="post" novalidate="" th:action="@{/connexion}">
             <h1 class="h3 fw-bold mb-1">Connexion</h1>
-            <p class="text-muted mb-4">Entrez votre courriel professionnel et votre mot de passe.</p>
 
             <div class="alert alert-danger py-2" th:if="${param.erreur}"><i class="bi bi-exclamation-triangle me-1"></i>Courriel ou mot de passe incorrect.</div>
             <div class="alert alert-warning py-2" th:if="${param.attente}"><i class="bi bi-hourglass-split me-1"></i>Votre compte est en attente d’approbation par l’administrateur.</div>

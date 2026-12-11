@@ -15,12 +15,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Projet de LAG Inc. (table PROJET).
- *
- * Le gestionnaire est typé Utilisateur et non GestionnaireProjet : l'administrateur
- * peut changer le rôle de quelqu'un, et on ne veut pas que la page des projets
- * devienne illisible pour autant. La règle « seul un gestionnaire peut être
- * responsable » est vérifiée dans ServiceProjet.
+ * Projet de LAG Inc. Le gestionnaire est typé Utilisateur et non
+ * GestionnaireProjet ; la règle est vérifiée dans ServiceProjet.
  */
 @Entity
 @Table(name = "projet")
@@ -60,7 +56,6 @@ public class Projet {
     @JoinColumn(name = "id_gestionnaire", nullable = false)
     private Utilisateur gestionnaire;
 
-    // ---------------- règles d'affaires ----------------
 
     /** US-06 : un gestionnaire ne modifie que ses propres projets. */
     public boolean estGerePar(Long idUtilisateur) {
@@ -81,7 +76,6 @@ public class Projet {
                 && LocalDate.now().isAfter(dateEcheance);
     }
 
-    // ---------------- accesseurs ----------------
 
     public Long getIdProjet() { return idProjet; }
     public String getCodeProjet() { return codeProjet; }

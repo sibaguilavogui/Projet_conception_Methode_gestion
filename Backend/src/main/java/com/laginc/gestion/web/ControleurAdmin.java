@@ -40,7 +40,6 @@ public class ControleurAdmin {
         return "admin/tableau-bord";
     }
 
-    /** Liste des comptes lue dans la base. */
     @GetMapping("/utilisateurs")
     public String utilisateurs(@RequestParam(name = "q", required = false) String q,
                                @RequestParam(name = "role", required = false) String role,
@@ -80,7 +79,7 @@ public class ControleurAdmin {
         return "redirect:/admin/utilisateurs";
     }
 
-    /** Approbation d'une demande : l'administrateur attribue le rôle définitif. */
+    /** US-19 : l'administrateur attribue le rôle définitif. */
     @PostMapping("/utilisateurs/{id}/activer")
     public String activer(@PathVariable("id") Long id, @RequestParam("role") String role,
                           @AuthenticationPrincipal DetailsUtilisateur connecte, RedirectAttributes redirection) {

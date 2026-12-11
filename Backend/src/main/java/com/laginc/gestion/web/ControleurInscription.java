@@ -13,9 +13,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Inscription libre.
- * La personne crée son compte et choisit son mot de passe ; le compte reste
- * en attente jusqu'à ce qu'un administrateur l'approuve et fixe son rôle.
+ * Inscription libre : le compte reste en attente jusqu'à ce qu'un
+ * administrateur l'approuve et fixe son rôle.
  */
 @Controller
 public class ControleurInscription {

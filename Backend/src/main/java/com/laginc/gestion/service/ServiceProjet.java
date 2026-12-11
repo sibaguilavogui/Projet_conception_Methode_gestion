@@ -42,13 +42,11 @@ public class ServiceProjet {
         this.approbations = approbations;
     }
 
-    // ------------------------------------------------------------------ lecture
 
     /** US-05 : tout le monde voit tous les projets ; seuls les siens sont modifiables. */
     @Transactional(readOnly = true)
     public List<Projet> lister(String recherche, String statut, boolean mesProjets, Long idConnecte) {
         String q = recherche == null ? "" : recherche.trim().toLowerCase(Locale.ROOT);
-        // « Mes projets », c'est très exactement ceux que je peux modifier.
         Utilisateur moi = mesProjets ? connecte(idConnecte) : null;
         return depot.findAllByOrderByCodeProjetAsc().stream()
                 .filter(p -> !p.isEstTemplate())
@@ -103,7 +101,6 @@ public class ServiceProjet {
                 .count();
     }
 
-    // ------------------------------------------------------------------ écriture
 
     /** US-01 : le gestionnaire qui crée le projet en devient responsable. */
     @Transactional
@@ -148,9 +145,7 @@ public class ServiceProjet {
             throw new RegleException("Un projet actif ne peut pas être supprimé. "
                     + "Passez-le en attente ou complété d'abord.");
         }
-        // ENF-12 : supprimer ce projet effacerait en cascade des saisies de
-        // feuilles de temps, dont certaines déjà approuvées. Le verrou
-        // d'approbation serait contourné par la bande.
+        // ENF-12 : la cascade effacerait des saisies déjà approuvées.
         if (saisies.countByTacheProjetIdProjet(id) > 0) {
             throw new RegleException("Des heures ont été saisies sur ce projet : "
                     + "il ne peut plus être supprimé.");
@@ -158,9 +153,8 @@ public class ServiceProjet {
 
         String code = p.getCodeProjet();
 
-        // L'ordre compte : les demandes d'approbation, puis les tâches des plus
-        // profondes vers les racines, puis le projet. Hibernate regroupe les
-        // suppressions par type d'entité, d'où les flush qui lui imposent la main.
+        // Les approbations, puis les tâches des plus profondes vers les racines,
+        // puis le projet. Les flush imposent cet ordre à Hibernate.
         approbations.deleteAll(approbations.findByProjetIdProjet(id));
         approbations.flush();
 
@@ -173,13 +167,10 @@ public class ServiceProjet {
         return code;
     }
 
-    // ------------------------------------------------------------------ outils
 
     /**
      * Une violation d'intégrité n'est pas forcément un code en double.
-     * Attention : la session Hibernate est morte dès qu'une erreur d'intégrité
-     * survient. Interdiction absolue d'interroger la base ici, sinon l'auto-flush
-     * fait exploser la requête avec une AssertionFailure.
+     * Ne rien demander à la base ici : la session Hibernate est morte.
      */
     private RegleException refusDeLaBase(DataIntegrityViolationException e, FormulaireProjet f) {
         Throwable racine = e;
@@ -195,14 +186,13 @@ public class ServiceProjet {
     }
 
     private void verifierProprietaire(Projet p, Long idConnecte) {
-        // ENF-05 : le contrôle est fait ici, pas seulement en cachant un bouton.
-        // C'est le rôle de l'utilisateur qui répond, par polymorphisme.
+        // ENF-05 : contrôle côté serveur, pas seulement un bouton caché.
         if (!connecte(idConnecte).peutModifier(p)) {
             throw new RegleException("Vous ne pouvez modifier que vos propres projets.");
         }
     }
 
-    /** L'utilisateur connecté, en entité : il faut l'objet pour appeler ses méthodes. */
+    /** L'utilisateur connecté, en entité. */
     private Utilisateur connecte(Long idConnecte) {
         return utilisateurs.findById(idConnecte)
                 .orElseThrow(() -> new RegleException("Utilisateur introuvable."));
@@ -210,8 +200,7 @@ public class ServiceProjet {
 
     /**
      * Valide puis recopie les champs du formulaire dans le projet.
-     * La date de création n'est jamais saisie : le système la fixe au jour
-     * de l'enregistrement et elle ne bouge plus ensuite.
+     * La date de création est fixée au jour de l'enregistrement.
      */
     private void remplir(Projet p, FormulaireProjet f, Long idExistant) {
         String code = texte(f.getCode());
@@ -242,9 +231,7 @@ public class ServiceProjet {
 
         LocalDate echeance = enDate(f.getDateEcheance(), "d'échéance");
 
-        // Un modèle n'a pas d'échéance : c'est un squelette, pas un projet daté.
-        // Et le drapeau ne se pose qu'à la création — basculer un projet vivant
-        // en modèle le ferait disparaître de la liste et de « Estimé vs réel ».
+        // Un modèle n'a pas d'échéance, et le drapeau ne se pose qu'à la création.
         boolean modele = idExistant == null ? f.isEstTemplate() : p.isEstTemplate();
 
         if (!modele && echeance == null) {
@@ -277,13 +264,9 @@ public class ServiceProjet {
     }
 
     /**
-     * Un projet ne se clôture pas tant qu'il reste du travail ouvert : c'est la
-     * règle déjà appliquée aux tâches parentes, remontée d'un cran. Sans elle,
-     * « Complété » et le pourcentage d'avancement peuvent se contredire.
-     *
-     * Le contrôle ne porte que sur la *transition* vers Complété : un projet déjà
-     * clôturé avant cette règle reste modifiable, et un projet abandonné se gare
-     * en « En attente », d'où il reste supprimable.
+     * US-06 : un projet ne passe en Complété que si toutes ses tâches sont finies.
+     * Le contrôle ne porte que sur la transition, pour ne pas bloquer un projet
+     * déjà clôturé avant cette règle.
      */
     private void verifierCloture(Projet p, StatutProjet nouveau, Long idExistant) {
         if (nouveau != StatutProjet.COMPLETE

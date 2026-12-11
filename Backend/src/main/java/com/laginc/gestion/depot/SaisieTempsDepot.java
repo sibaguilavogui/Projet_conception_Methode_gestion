@@ -27,10 +27,7 @@ public interface SaisieTempsDepot extends JpaRepository<SaisieTemps, Long> {
             + "where s.tache.projet.idProjet = :idProjet")
     BigDecimal totalHeuresProjet(@Param("idProjet") Long idProjet);
 
-    /**
-     * US-12 : heures d'une tâche dont le gestionnaire du projet a validé la feuille.
-     * C'est ce chiffre-là qui fait foi ; le reste est encore en attente.
-     */
+    /** US-12 : heures d'une tâche sur une feuille approuvée. Ce chiffre fait foi. */
     @Query("select coalesce(sum(s.heuresTravaillees), 0) from SaisieTemps s "
             + "where s.tache.idTache = :idTache "
             + "and exists (select a from ApprobationProjet a "
@@ -48,10 +45,7 @@ public interface SaisieTempsDepot extends JpaRepository<SaisieTemps, Long> {
     BigDecimal totalApprouveProjet(@Param("idProjet") Long idProjet,
                                    @Param("statut") StatutApprobation statut);
 
-    /**
-     * US-08 : heures déclarées par un employé sur une journée, tous projets confondus.
-     * C'est cette somme que plafonnent les 16 h, pas celle d'une seule feuille.
-     */
+    /** US-08 : heures d'un employé sur une journée, tous projets confondus. */
     @Query("select coalesce(sum(s.heuresTravaillees), 0) from SaisieTemps s "
             + "where s.feuille.employe.idUtilisateur = :idEmploye and s.dateSaisie = :jour")
     BigDecimal totalHeuresJour(@Param("idEmploye") Long idEmploye, @Param("jour") LocalDate jour);

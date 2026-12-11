@@ -1,8 +1,5 @@
--- ======================================================================
---  LAG Inc. - schéma de la base de données (MySQL)
---  Identique au diagramme de base de données de l'équipe.
---  Exécuté automatiquement au démarrage ; ne recrée pas ce qui existe.
--- ======================================================================
+-- Schéma de la base de données (MySQL). Reprend le diagramme de notre équipe.
+-- Exécuté au démarrage ; ne recrée pas ce qui existe.
 
 CREATE TABLE IF NOT EXISTS role (
     id_role      INT          NOT NULL AUTO_INCREMENT,
@@ -103,4 +100,3 @@ CREATE TABLE IF NOT EXISTS saisie_temps (
     CONSTRAINT fk_saisie_feuille FOREIGN KEY (id_feuille) REFERENCES feuille_temps (id_feuille),
     CONSTRAINT fk_saisie_tache   FOREIGN KEY (id_tache)   REFERENCES tache (id_tache)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-

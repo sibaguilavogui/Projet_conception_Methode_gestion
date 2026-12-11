@@ -5,12 +5,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Une ligne du tableau « Estimé vs réel », avec la longueur de ses deux barres
- * déjà calculée.
- *
- * Les pourcentages sont posés ici et non dans le gabarit : ils dépendent de
- * l'échelle du graphique, c'est-à-dire de la plus grande valeur du projet, et
- * faire cette arithmétique dans Thymeleaf se paie toujours au prix fort.
+ * Une ligne du tableau « Estimé vs réel », avec la longueur de ses deux barres.
+ * Les pourcentages dépendent de l'échelle du projet, d'où le calcul ici
+ * plutôt que dans le gabarit.
  */
 public class LigneSuivi {
 

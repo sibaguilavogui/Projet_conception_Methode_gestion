@@ -22,9 +22,8 @@ public class AvisGlobal {
     }
 
     /**
-     * US-17 : le badge de la barre latérale. Pas besoin de tester le rôle —
-     * le décompte ne retient que les projets dont l'utilisateur est gestionnaire,
-     * donc il vaut naturellement 0 pour un employé ou l'administrateur.
+     * US-17 : badge de la barre latérale. Le décompte ne retient que les projets
+     * dont l'utilisateur est gestionnaire, donc il vaut 0 pour les autres rôles.
      */
     @ModelAttribute("nbApprobations")
     public long nbApprobations(@AuthenticationPrincipal DetailsUtilisateur connecte) {

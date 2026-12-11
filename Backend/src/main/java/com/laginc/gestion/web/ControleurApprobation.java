@@ -14,9 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * US-17 : le gestionnaire tranche projet par projet.
- * Une feuille couvrant trois projets apparaît ici sous trois entrées distinctes,
- * et ce gestionnaire ne voit que celles qui relèvent de lui.
+ * US-17 : le gestionnaire tranche projet par projet. Une feuille couvrant trois
+ * projets apparaît sous trois entrées, et il ne voit que celles qui le concernent.
  */
 @Controller
 @RequestMapping("/gestionnaire")

@@ -16,12 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Règles de gestion des comptes. Toutes les vérifications sont faites ici, côté serveur :
- * même si quelqu'un contourne les contrôles du navigateur, rien d'invalide n'entre dans la base.
- *
- * Deux chemins mènent à un compte :
- *   - l'inscription libre : la personne s'inscrit, le compte reste EN_ATTENTE ;
- *   - la création par l'administrateur (US-19) : le compte est ACTIF tout de suite.
+ * Règles de gestion des comptes (US-19), vérifiées côté serveur.
+ * Deux chemins : l'inscription libre, qui laisse le compte EN_ATTENTE,
+ * et la création par l'administrateur, qui le rend actif tout de suite.
  */
 @Service
 public class ServiceUtilisateur {
@@ -39,7 +36,6 @@ public class ServiceUtilisateur {
         this.encodeur = encodeur;
     }
 
-    // ------------------------------------------------------------------ lecture
 
     /** Liste filtrée par texte (nom ou courriel), par rôle et par statut. */
     @Transactional(readOnly = true)
@@ -68,12 +64,10 @@ public class ServiceUtilisateur {
     @Transactional(readOnly = true)
     public long nombreParRole(String code) { return depot.compterParRole(idRole(code)); }
 
-    // ------------------------------------------------------------------ inscription libre
 
     /**
-     * Inscription par la personne elle-même.
-     * Le compte part en EN_ATTENTE avec le rôle le moins privilégié (Employé) :
-     * c'est l'administrateur qui attribuera le rôle définitif en activant le compte.
+     * Inscription libre : le compte part en EN_ATTENTE avec le rôle Employé.
+     * L'administrateur attribue le rôle définitif en activant le compte.
      */
     @Transactional
     public Utilisateur inscrire(FormulaireInscription f) {
@@ -100,7 +94,6 @@ public class ServiceUtilisateur {
         }
     }
 
-    // ------------------------------------------------------------------ administration (US-19)
 
     /** Création par l'administrateur : le compte est actif immédiatement. */
     @Transactional
@@ -150,10 +143,7 @@ public class ServiceUtilisateur {
         }
     }
 
-    /**
-     * Approbation d'une demande : l'administrateur attribue le rôle définitif
-     * et ouvre l'accès. C'est le seul endroit où un compte devient actif.
-     */
+    /** US-19 : l'administrateur attribue le rôle définitif et ouvre l'accès. */
     @Transactional
     public Utilisateur activer(Long id, String role, Long idConnecte) {
         Utilisateur u = trouver(id);
@@ -199,7 +189,6 @@ public class ServiceUtilisateur {
         return true;
     }
 
-    // ------------------------------------------------------------------ outils
 
     private void validerIdentite(String prenom, String nom, String courriel, Long idModifie) {
         if (vide(prenom) || vide(nom)) {

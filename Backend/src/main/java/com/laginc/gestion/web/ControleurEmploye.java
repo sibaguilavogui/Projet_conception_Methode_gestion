@@ -50,8 +50,7 @@ public class ControleurEmploye {
         List<Tache> mesTaches = taches.mesTaches(id);
         List<Projet> mesProjets = suivi.projetsDeLEmploye(id);
 
-        // Feuille de la semaine en cours, sans la créer : consulter son tableau
-        // de bord ne doit pas ouvrir une feuille vide en base.
+        // Sans créer la feuille : consulter un tableau de bord ne doit rien écrire.
         LocalDate lundi = feuilles.lundiDeLaSemaine(LocalDate.now());
         FeuilleTemps feuille = feuilles.mesFeuilles(id).stream()
                 .filter(f -> f.getSemaineDebut().equals(lundi))

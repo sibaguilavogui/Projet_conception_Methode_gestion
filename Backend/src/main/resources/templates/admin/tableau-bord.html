@@ -1,108 +1,98 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>Tableau de bord – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Tableau de bord – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/admin/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<div class="nav-section">Administration</div>
-<a class="nav-link active" href="/admin/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<a class="nav-link" href="/admin/utilisateurs">
-<i class="bi bi-people"></i> Utilisateurs</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/admin/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">Tableau de bord</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">AD</span>
-<span class="d-none d-sm-block">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/admin/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <div class="nav-section">Administration</div>
+            <a class="nav-link active" href="/admin/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <a class="nav-link" href="/admin/utilisateurs">
+                <i class="bi bi-people"></i> Utilisateurs</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin/tableau-bord">Accueil</a></li>
+                        <li aria-current="page" class="breadcrumb-item active">Tableau de bord</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">AD</span>
+                    <span class="d-none d-sm-block">
 <span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Abdramane Dramé</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Administrateur</span>
 </span>
-</div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
-</div>
-</header>
-<main class="content">
-<div class="alert alert-success" th:if="${messageSucces}" th:text="${messageSucces}">Message</div>
-<div class="page-head">
-<div><h1>Bonjour, <span th:text="${utilisateurConnecte.prenom}">Admin</span></h1><p>Vue d’ensemble des comptes et des accès à LAG Inc.</p></div>
-<a class="btn btn-primary" href="/admin/utilisateurs"><i class="bi bi-people me-1"></i>Gérer les utilisateurs</a>
-</div>
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-            <span class="kpi-icon tone-green"><i class="bi bi-people"></i></span>
-            <div><div class="kpi-value" th:text="${nbTotal}">0</div><div class="kpi-label">Comptes enregistrés</div></div>
-        </div></div></div>
-        <div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/admin/utilisateurs?statut=EN_ATTENTE"><div class="card-body kpi">
-            <span class="kpi-icon tone-amber"><i class="bi bi-hourglass-split"></i></span>
-            <div><div class="kpi-value" th:text="${nbEnAttente}">0</div><div class="kpi-label">Demandes en attente</div></div>
-        </div></a></div>
-        <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-            <span class="kpi-icon tone-green"><i class="bi bi-person-check"></i></span>
-            <div><div class="kpi-value" th:text="${nbActifs}">0</div><div class="kpi-label">Comptes actifs</div></div>
-        </div></div></div>
-        <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-            <span class="kpi-icon tone-red"><i class="bi bi-person-slash"></i></span>
-            <div><div class="kpi-value" th:text="${nbDesactives}">0</div><div class="kpi-label">Comptes désactivés</div></div>
-        </div></div></div>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+            <div class="alert alert-success" th:if="${messageSucces}" th:text="${messageSucces}">Message</div>
+            <div class="page-head">
+                <div><h1>Bonjour, <span th:text="${utilisateurConnecte.prenom}">Admin</span></h1></div>
+                <a class="btn btn-primary" href="/admin/utilisateurs"><i class="bi bi-people me-1"></i>Gérer les utilisateurs</a>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                    <span class="kpi-icon tone-green"><i class="bi bi-people"></i></span>
+                    <div><div class="kpi-value" th:text="${nbTotal}">0</div><div class="kpi-label">Comptes enregistrés</div></div>
+                </div></div></div>
+                <div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/admin/utilisateurs?statut=EN_ATTENTE"><div class="card-body kpi">
+                    <span class="kpi-icon tone-amber"><i class="bi bi-hourglass-split"></i></span>
+                    <div><div class="kpi-value" th:text="${nbEnAttente}">0</div><div class="kpi-label">Demandes en attente</div></div>
+                </div></a></div>
+                <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                    <span class="kpi-icon tone-green"><i class="bi bi-person-check"></i></span>
+                    <div><div class="kpi-value" th:text="${nbActifs}">0</div><div class="kpi-label">Comptes actifs</div></div>
+                </div></div></div>
+                <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                    <span class="kpi-icon tone-red"><i class="bi bi-person-slash"></i></span>
+                    <div><div class="kpi-value" th:text="${nbDesactives}">0</div><div class="kpi-label">Comptes désactivés</div></div>
+                </div></div></div>
+            </div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <div class="card h-100"><div class="card-body">
+                        <h2 class="h5 fw-bold mb-3">Répartition par rôle</h2>
+                        <table class="table mb-3">
+                            <tbody>
+                            <tr><td><span class="role-badge role-admin">Administrateur</span></td><td class="text-end tabular" th:text="${nbAdmins}">0</td></tr>
+                            <tr><td><span class="role-badge role-gestionnaire">Gestionnaire de projet</span></td><td class="text-end tabular" th:text="${nbGestionnaires}">0</td></tr>
+                            <tr><td><span class="role-badge role-employe">Employé</span></td><td class="text-end tabular" th:text="${nbEmployes}">0</td></tr>
+                            </tbody>
+                        </table>
+                        <a class="btn btn-outline-primary" href="/admin/utilisateurs"><i class="bi bi-arrow-right me-1"></i>Ouvrir la liste des utilisateurs</a>
+                    </div></div>
+                </div>
+            </div>
+        </main>
     </div>
-<div class="row g-3">
-<div class="col-lg-7">
-<div class="card h-100"><div class="card-body">
-<h2 class="h5 fw-bold mb-3">Répartition par rôle</h2>
-<table class="table mb-3">
-<tbody>
-<tr><td><span class="role-badge role-admin">Administrateur</span></td><td class="text-end tabular" th:text="${nbAdmins}">0</td></tr>
-<tr><td><span class="role-badge role-gestionnaire">Gestionnaire de projet</span></td><td class="text-end tabular" th:text="${nbGestionnaires}">0</td></tr>
-<tr><td><span class="role-badge role-employe">Employé</span></td><td class="text-end tabular" th:text="${nbEmployes}">0</td></tr>
-</tbody>
-</table>
-<a class="btn btn-outline-primary" href="/admin/utilisateurs"><i class="bi bi-arrow-right me-1"></i>Ouvrir la liste des utilisateurs</a>
-</div></div>
-</div>
-<div class="col-lg-5">
-<div class="card h-100"><div class="card-body">
-<h2 class="h5 fw-bold mb-3"><i class="bi bi-shield-check text-primary me-2"></i>Rappels de sécurité</h2>
-<ul class="mb-0 ps-3">
-    <li class="mb-2">Chaque courriel doit être unique.</li>
-<li class="mb-2">Un rôle est requis pour chaque compte.</li><li class="mb-2">Un compte doit être approuvé par un administrateur avant de pouvoir se connecter.</li>
-<li>Les mots de passe sont enregistrés hachés (BCrypt).</li>
-</ul>
-</div></div>
-</div>
-</div>
-</main>
-</div>
 </div>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>

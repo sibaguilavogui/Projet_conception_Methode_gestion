@@ -56,7 +56,6 @@ public class Tache {
     @OneToMany(mappedBy = "tache", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Affectation> affectations = new ArrayList<>();
 
-    // ---------------- règles d'affaires ----------------
 
     /** US-04 et US-08 : une tâche finie n'accepte plus de saisie d'heures. */
     public boolean isTerminee() {
@@ -67,7 +66,7 @@ public class Tache {
         return tacheParente == null;
     }
 
-    /** Profondeur dans l'arbre, utilisée pour l'indentation à l'écran. */
+    /** Profondeur dans l'arbre, pour l'indentation. */
     public int getNiveau() {
         int niveau = 0;
         Tache parente = tacheParente;
@@ -78,11 +77,7 @@ public class Tache {
         return niveau;
     }
 
-    /**
-     * Sprint 4, point 5 : somme des enveloppes des sous-tâches directes.
-     * Chaque sous-tâche contient déjà ses propres sous-tâches, donc la
-     * cohérence se vérifie niveau par niveau.
-     */
+    /** Somme des enveloppes des sous-tâches directes. */
     public BigDecimal getHeuresSousTaches() {
         BigDecimal total = BigDecimal.ZERO;
         for (Tache sousTache : sousTaches) {
@@ -110,15 +105,14 @@ public class Tache {
                         && a.getEmploye().getIdUtilisateur().equals(idEmploye));
     }
 
-    /** Une tâche qui a des sous-tâches est une enveloppe : le travail se fait dans ses feuilles. */
+    /** Vrai si la tâche n'a aucune sous-tâche. */
     public boolean isSansSousTaches() {
         return sousTaches.isEmpty();
     }
 
     /**
-     * US-08 : saisie possible sur toute tâche assignée et non finie, parente comprise.
-     * Une tâche parente porte un travail propre — assemblage, revue, mise au propre —
-     * qui correspond à la part de son enveloppe non répartie sur ses sous-tâches.
+     * US-08 : saisie possible sur toute tâche assignée et non finie.
+     * Une tâche parente en accepte aussi, pour sa part non répartie.
      */
     public boolean accepteSaisie(Long idEmploye) {
         return !isTerminee() && estAffecteA(idEmploye);
@@ -146,7 +140,6 @@ public class Tache {
         return ids.toString();
     }
 
-    // ---------------- accesseurs ----------------
 
     public Long getIdTache() { return idTache; }
     public Projet getProjet() { return projet; }

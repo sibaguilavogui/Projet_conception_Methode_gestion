@@ -26,8 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Feuilles de temps (US-08) et circuit d'approbation (US-17).
- * Une seule feuille par employé et par semaine, qui peut couvrir plusieurs
- * projets : chacun est approuvé séparément par le gestionnaire qui en répond.
+ * Une feuille par employé et par semaine ; chaque projet est approuvé séparément.
  */
 @Service
 public class ServiceFeuilleTemps {
@@ -48,7 +47,6 @@ public class ServiceFeuilleTemps {
         this.utilisateurs = utilisateurs;
     }
 
-    // ------------------------------------------------------------------ lecture
 
     /** Lundi de la semaine qui contient ce jour. */
     public LocalDate lundiDeLaSemaine(LocalDate jour) {
@@ -105,7 +103,6 @@ public class ServiceFeuilleTemps {
         return total == null ? BigDecimal.ZERO : total;
     }
 
-    // ------------------------------------------------------------------ écriture
 
     /** US-08 : ajoute une ligne d'heures après tous les contrôles. */
     @Transactional
@@ -136,7 +133,7 @@ public class ServiceFeuilleTemps {
             throw new RegleException("Le nombre d'heures doit être supérieur à zéro.");
         }
 
-        // US-08 : plafond de 16 h par journée, tous projets et toutes tâches confondus
+        // US-08 : plafond de 16 h par journée, tous projets confondus
         BigDecimal dejaDeclare = heuresDuJour(idEmploye, jour);
         if (dejaDeclare.add(heures).compareTo(FeuilleTemps.MAXIMUM_PAR_JOUR) > 0) {
             BigDecimal reste = FeuilleTemps.MAXIMUM_PAR_JOUR.subtract(dejaDeclare);
@@ -151,12 +148,8 @@ public class ServiceFeuilleTemps {
     }
 
     /**
-     * US-08 : corriger une ligne existante plutôt que la supprimer et la refaire.
-     * C'est le geste attendu après un rejet — et une manipulation de moins,
-     * donc une occasion de se tromper en moins.
-     *
-     * La tâche et le jour ne changent pas : pour les corriger, il faut bien
-     * supprimer la ligne, car ce n'est plus la même déclaration.
+     * US-08 : corrige une ligne existante, sans la supprimer et la refaire.
+     * La tâche et le jour ne changent pas : il faut alors supprimer la ligne.
      */
     @Transactional
     public FeuilleTemps modifierSaisie(Long idEmploye, Long idSaisie, String valeurHeures, String commentaire) {
@@ -179,8 +172,7 @@ public class ServiceFeuilleTemps {
             throw new RegleException("Le nombre d'heures doit être supérieur à zéro.");
         }
 
-        // US-08 : plafond de 16 h. On retire d'abord la valeur actuelle du total
-        // du jour, sinon cette ligne se compterait deux fois.
+        // On retire la valeur actuelle du total du jour, sinon elle compte deux fois.
         BigDecimal autres = heuresDuJour(idEmploye, saisie.getDateSaisie())
                 .subtract(saisie.getHeuresTravaillees());
         if (autres.add(heures).compareTo(FeuilleTemps.MAXIMUM_PAR_JOUR) > 0) {
@@ -253,10 +245,7 @@ public class ServiceFeuilleTemps {
         return a;
     }
 
-    /**
-     * US-17 : le rejet doit être motivé. Il ne rouvre que le projet concerné —
-     * les autres projets de la même semaine gardent leur verrou.
-     */
+    /** US-17 : le rejet doit être motivé et ne rouvre que le projet concerné. */
     @Transactional
     public ApprobationProjet rejeter(Long idApprobation, Long idGestionnaire, String motif) {
         ApprobationProjet a = trouverApprobation(idApprobation);
@@ -284,7 +273,6 @@ public class ServiceFeuilleTemps {
         return a;
     }
 
-    // ------------------------------------------------------------------ outils
 
     @Transactional(readOnly = true)
     public ApprobationProjet trouverApprobation(Long id) {
@@ -293,17 +281,15 @@ public class ServiceFeuilleTemps {
     }
 
     /**
-     * Aligne les demandes d'approbation sur les projets réellement présents.
-     * On réutilise les lignes existantes au lieu de tout recréer : supprimer puis
-     * réinsérer le même couple (feuille, projet) ferait passer l'INSERT avant le
-     * DELETE et violerait uq_approbation — la même mécanique que uq_affectation.
+     * Aligne les demandes d'approbation sur les projets présents.
+     * Les lignes existantes sont réutilisées : les recréer ferait passer
+     * l'INSERT avant le DELETE et violerait uq_approbation.
      */
     private void synchroniserApprobations(FeuilleTemps feuille) {
         List<Projet> projets = feuille.getProjets();
         List<Long> ids = projets.stream().map(Projet::getIdProjet).toList();
 
-        // ENF-12 : une décision déjà approuvée ne se retire jamais, même si plus
-        // aucune ligne ne subsiste pour ce projet — sinon le verrou s'évaporerait.
+        // ENF-12 : une décision approuvée ne se retire jamais.
         feuille.getApprobations().removeIf(
                 a -> !a.isApprouvee() && !ids.contains(a.getProjet().getIdProjet()));
 
@@ -315,8 +301,7 @@ public class ServiceFeuilleTemps {
             if (existante == null) {
                 feuille.getApprobations().add(new ApprobationProjet(feuille, p));
             } else if (!existante.isApprouvee()) {
-                // resoumission après rejet : seules les décisions non approuvées
-                // repartent à zéro. Un projet approuvé n'est pas resoumis.
+                // Resoumission : seules les décisions non approuvées repartent à zéro.
                 existante.setStatutApprobation(StatutApprobation.SOUMISE);
                 existante.setApprobateur(null);
                 existante.setDateDecision(null);
@@ -350,9 +335,7 @@ public class ServiceFeuilleTemps {
         Utilisateur decideur = utilisateurs.findById(idGestionnaire)
                 .orElseThrow(() -> new RegleException("Utilisateur introuvable."));
 
-        // US-17 : deux questions distinctes dans un modèle multi-projets.
-        // D'abord le rôle — cette feuille me concerne-t-elle ? Puis le projet —
-        // cette décision-là est-elle la mienne ?
+        // US-17 : la feuille me concerne-t-elle, puis cette décision est-elle la mienne ?
         if (!decideur.peutApprouver(a.getFeuille())) {
             throw new RegleException("Vous n'avez pas à vous prononcer sur cette feuille de temps.");
         }
@@ -373,10 +356,8 @@ public class ServiceFeuilleTemps {
     }
 
     /**
-     * US-17 : un projet n'est corrigeable que tant qu'il n'est pas parti en
-     * approbation, ou s'il en est revenu rejeté. Le contrôle est par projet et
-     * non par feuille : dans une semaine multi-projets, le rejet de l'un ne
-     * rouvre pas les autres.
+     * US-17 : un projet reste corrigeable tant qu'il n'est pas soumis,
+     * ou s'il revient rejeté. Le contrôle est par projet, pas par feuille.
      */
     private void verifierProjetOuvert(FeuilleTemps feuille, Projet projet) {
         ApprobationProjet decision = feuille.approbationDuProjet(projet.getIdProjet());

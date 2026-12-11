@@ -73,7 +73,6 @@
             <div class="page-head">
                 <div>
                     <h1 th:text="${modification} ? 'Modifier le projet' : 'Créer un projet'">Créer un projet</h1>
-                    <p>Les champs marqués d'un astérisque sont obligatoires.</p>
                 </div>
             </div>
 
@@ -104,7 +103,6 @@
                         <div class="col-md-6">
                             <label class="form-label" for="gestionnaire">Gestionnaire responsable</label>
                             <input class="form-control lecture-seule" id="gestionnaire" readonly="" th:value="${utilisateurConnecte.nomComplet}"/>
-                            <div class="form-text">Le gestionnaire qui crée le projet en devient responsable.</div>
                         </div>
 
                         <div class="col-md-6">
@@ -118,8 +116,6 @@
                         <div class="col-md-4">
                             <label class="form-label" for="dateDebut">Date de création</label>
                             <input class="form-control lecture-seule" id="dateDebut" readonly="" th:field="*{dateDebut}"/>
-                            <div class="form-text" th:if="${modification}">Date de création du projet, non modifiable.</div>
-                            <div class="form-text" th:unless="${modification}">Le système enregistrera la date du jour.</div>
                         </div>
 
                         <div class="col-md-4">
@@ -135,7 +131,6 @@
                                 <option value="ACTIF">Actif</option>
                                 <option value="COMPLETE">Complété</option>
                             </select>
-                            <div class="form-text">Un projet actif ne peut pas être supprimé.</div>
                         </div>
 
                         <div class="col-12" th:unless="${modification}">

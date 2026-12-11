@@ -140,12 +140,10 @@ public class ControleurTache {
     }
 
     /** Listes déroulantes : projets du gestionnaire, tâches parentes possibles, employés. */
-    /** Listes déroulantes : projets du gestionnaire, tâches parentes possibles, employés. */
     private void preparerListes(Model model, DetailsUtilisateur connecte) {
         model.addAttribute("mesProjets", projets.mesProjets(connecte.getId()));
         model.addAttribute("employes", service.employesAssignables());
-        // Toutes les tâches de ses projets : le script de la page ne garde
-        // que celles qui appartiennent au projet choisi.
+        // Toutes ses tâches : le script de la page filtre sur le projet choisi.
         model.addAttribute("tachesParentes", service.lister(connecte.getId(), null, null, null));
     }
 

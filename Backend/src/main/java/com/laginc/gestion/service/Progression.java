@@ -4,10 +4,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * US-12 : deux mesures distinctes, qui ne disent pas la même chose.
- * La consommation compare les heures réelles à l'enveloppe ; l'avancement
- * dit quelle part du travail est finie, pondérée par les heures estimées.
- * Une tâche peut être à 120 % de consommation et à moitié faite.
+ * US-12 : deux mesures distinctes. La consommation compare les heures réelles
+ * à l'enveloppe ; l'avancement dit quelle part du travail est finie.
  */
 public class Progression {
 
@@ -40,7 +38,7 @@ public class Progression {
         return pourcent(approuve, estime);
     }
 
-    /** Segment hachuré : soumis mais pas encore tranché, tronqué pour tenir dans la barre. */
+    /** Segment hachuré : soumis, pas encore tranché. */
     public int getPourcentEnAttente() {
         int reste = Math.max(100 - getPourcentApprouve(), 0);
         return Math.min(pourcent(enAttente, estime), reste);
@@ -50,19 +48,7 @@ public class Progression {
         return pourcent(faites, estimeAvancement);
     }
 
-    /**
-     * US-11 et US-12 : l'écart entre l'enveloppe et le réel déclaré.
-     * Positif, il reste des heures ; négatif, l'enveloppe est dépassée.
-     */
-    public BigDecimal getEcart() {
-        return estime.subtract(getTotalReel());
-    }
-
-    /**
-     * US-12 : l'écart tel qu'on le lit dans un tableau de suivi, réel moins
-     * estimé. Négatif tant qu'on consomme moins que prévu, positif en dépassement.
-     * C'est le signe inverse de getEcart(), qui répond lui à « combien reste-t-il ».
-     */
+    /** US-12 : écart réel moins estimé, positif en dépassement. */
     public BigDecimal getEcartTaches() {
         return getTotalReel().subtract(estimeAvancement);
     }

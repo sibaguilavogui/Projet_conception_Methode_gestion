@@ -70,7 +70,6 @@
             <div class="page-head">
                 <div>
                     <h1>Tableau Kanban</h1>
-                    <p>Faites glisser une carte d'une colonne à l'autre pour changer son statut.</p>
                 </div>
                 <form action="/gestionnaire/kanban" class="d-flex align-items-center gap-2" method="get">
                     <label class="form-label mb-0 text-nowrap" for="projet">Projet</label>
@@ -93,7 +92,7 @@
             <div class="card mb-3" th:if="${nbTaches > 0 and progression != null}">
                 <div class="card-body d-flex align-items-center gap-3">
                     <span class="text-secondary small text-nowrap"
-                          title="Part des heures estimées dont la tâche est finie, sur les tâches racines">Avancement</span>
+                    >Avancement</span>
                     <div class="progress flex-grow-1" style="height: 8px">
                         <div class="progress-bar bg-primary"
                              th:style="'width: ' + ${progression.pourcentAvancement} + '%'"></div>
@@ -129,11 +128,6 @@
                     </div>
                 </section>
             </div>
-
-            <p class="legende-chiffres mt-2">
-                Une tâche parente ne peut passer à « Fini » qu'une fois toutes ses sous-tâches finies.
-                Si le serveur refuse un déplacement, la carte revient à sa place et le motif s'affiche.
-            </p>
         </main>
     </div>
 </div>

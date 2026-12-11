@@ -22,9 +22,8 @@ public class ColonneKanban {
     public int getNombre() { return taches.size(); }
 
     /**
-     * Les classes de colonne d'app.css datent du prototype à quatre colonnes.
-     * On les réutilise plutôt que de toucher à une feuille de style partagée :
-     * Backlog et Prêt se partagent la même teinte.
+     * Les noms de classe ne reprennent pas ceux des statuts : les cinq colonnes
+     * se partagent quatre teintes, Backlog et Prêt ayant la même.
      */
     public String getCssColonne() {
         switch (statut) {
