@@ -1,45 +1,52 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Connexion – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <title>Connexion – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="login-page">
-<section class="login-side">
-<div class="brand d-flex align-items-center gap-2 text-white fw-bold fs-5">
-<span class="brand-mark">LAG</span> LAG Inc.
-    </div>
-<div>
-<h2>Vos projets et vos heures, au même endroit.</h2>
-</div>
-<p class="small mb-0">6GEI505 – Projet de conception · UQAC</p>
-</section>
-<section class="login-form">
-<form method="post" novalidate="" th:action="@{/connexion}">
-<h1 class="h3 fw-bold mb-1">Connexion</h1>
-<p class="text-muted mb-4">Entrez votre courriel professionnel et votre mot de passe.</p>
-<div class="alert alert-danger py-2" th:if="${param.erreur}"><i class="bi bi-exclamation-triangle me-1"></i>Courriel ou mot de passe incorrect.</div>
-<div class="alert alert-warning py-2" th:if="${param.desactive}"><i class="bi bi-person-slash me-1"></i>Ce compte est désactivé. Communiquez avec l’administrateur.</div>
-<div class="alert alert-success py-2" th:if="${param.deconnexion}"><i class="bi bi-check-circle me-1"></i>Vous êtes déconnecté.</div>
-<div class="mb-3">
-<label class="form-label" for="courriel">Courriel</label>
-<input autocomplete="username" autofocus="" class="form-control form-control-lg" id="courriel" name="courriel" placeholder="prenom.nom@laginc.com" required="" type="email"/>
-</div>
-<div class="mb-4">
-<label class="form-label" for="motDePasse">Mot de passe</label>
-<div class="input-group input-group-lg">
-<input autocomplete="current-password" class="form-control" id="motDePasse" name="motDePasse" required="" type="password"/>
-<button aria-label="Afficher le mot de passe" class="btn btn-outline-secondary" data-toggle-password="#motDePasse" type="button"><i class="bi bi-eye"></i></button>
-</div>
-</div>
-<button class="btn btn-primary btn-lg w-100" type="submit">Se connecter</button>
-<p class="form-text text-center mt-3 mb-0">Mot de passe oublié ? Communiquez avec l’administrateur.</p>
-</form></section></div>
+    <section class="login-side">
+        <div class="brand d-flex align-items-center gap-2 text-white fw-bold fs-5">
+            <span class="brand-mark">LAG</span> LAG Inc.
+        </div>
+        <div>
+            <h2>Vos projets et vos heures, au même endroit.</h2>
+        </div>
+        <p class="small mb-0">6GEI505 – Projet de conception · UQAC</p>
+    </section>
+    <section class="login-form">
+        <form method="post" novalidate="" th:action="@{/connexion}">
+            <h1 class="h3 fw-bold mb-1">Connexion</h1>
+
+            <div class="alert alert-danger py-2" th:if="${param.erreur}"><i class="bi bi-exclamation-triangle me-1"></i>Courriel ou mot de passe incorrect.</div>
+            <div class="alert alert-warning py-2" th:if="${param.attente}"><i class="bi bi-hourglass-split me-1"></i>Votre compte est en attente d’approbation par l’administrateur.</div>
+            <div class="alert alert-warning py-2" th:if="${param.desactive}"><i class="bi bi-person-slash me-1"></i>Ce compte est désactivé. Communiquez avec l’administrateur.</div>
+            <div class="alert alert-success py-2" th:if="${param.inscription}"><i class="bi bi-check-circle me-1"></i>Votre compte a été créé. Il sera utilisable dès qu’un administrateur l’aura approuvé.</div>
+            <div class="alert alert-success py-2" th:if="${param.deconnexion}"><i class="bi bi-check-circle me-1"></i>Vous êtes déconnecté.</div>
+
+            <div class="mb-3">
+                <label class="form-label" for="courriel">Courriel</label>
+                <input autocomplete="username" autofocus="" class="form-control form-control-lg" id="courriel" name="courriel" placeholder="prenom.nom@laginc.com" required="" type="email"/>
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="motDePasse">Mot de passe</label>
+                <div class="input-group input-group-lg">
+                    <input autocomplete="current-password" class="form-control" id="motDePasse" name="motDePasse" required="" type="password"/>
+                    <button aria-label="Afficher le mot de passe" class="btn btn-outline-secondary" data-toggle-password="#motDePasse" type="button"><i class="bi bi-eye"></i></button>
+                </div>
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit">Se connecter</button>
+
+            <hr class="my-4"/>
+            <p class="text-center mb-2">Vous n’avez pas encore de compte ?</p>
+            <a class="btn btn-outline-primary w-100" th:href="@{/inscription}"><i class="bi bi-person-plus me-1"></i>Créer votre compte</a>
+            <p class="form-text text-center mt-3 mb-0">Mot de passe oublié ? Communiquez avec l’administrateur.</p>
+        </form></section></div>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
 </body>

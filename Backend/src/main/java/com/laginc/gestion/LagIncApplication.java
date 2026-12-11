@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 
 @SpringBootApplication
-public class LagIncApplication {
+public class  LagIncApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(LagIncApplication.class, args);

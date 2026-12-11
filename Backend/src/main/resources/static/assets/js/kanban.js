@@ -1,8 +1,5 @@
-/* =====================================================================
-   Tableau Kanban (US-13, US-04)
-   Déplacer une carte change le statut de la tâche : POST {base}{id}/statut
-   Si le serveur refuse (droits, règle d'affaires), la carte revient à sa place.
-   ===================================================================== */
+/* US-04 et US-13 : déplacer une carte change le statut de la tâche.
+   Si le serveur refuse, la carte revient à sa place. */
 (function () {
   'use strict';
 
@@ -10,25 +7,18 @@
   if (!kanban || typeof Sortable === 'undefined') return;
 
   var script = document.getElementById('scriptKanban');
-  var baseUrl = script ? script.getAttribute('data-base-url') : '/taches/';
+  var baseUrl = script ? script.getAttribute('data-base-url') : '/gestionnaire/taches/';
   var modifiable = kanban.getAttribute('data-modifiable') !== 'false';
   var zoneErreur = document.getElementById('erreurKanban');
   var csrfToken = (document.querySelector('meta[name="_csrf"]') || {}).content;
   var csrfHeader = (document.querySelector('meta[name="_csrf_header"]') || {}).content;
 
+  /* Compteurs par colonne seulement : l'avancement vient du serveur,
+     pondéré par les heures. Compter les cartes donnerait un autre chiffre. */
   function majCompteurs() {
-    var total = 0, terminees = 0;
     kanban.querySelectorAll('.kanban-col').forEach(function (col) {
-      var n = col.querySelectorAll('.kanban-card').length;
-      col.querySelector('.count').textContent = n;
-      total += n;
-      if (col.querySelector('.kanban-list').getAttribute('data-statut') === 'TERMINEE') terminees = n;
+      col.querySelector('.count').textContent = col.querySelectorAll('.kanban-card').length;
     });
-    var pct = total ? Math.round(terminees * 100 / total) : 0;
-    var barre = document.getElementById('barreAvancement');
-    if (barre) barre.style.width = pct + '%';
-    var texte = document.getElementById('texteAvancement');
-    if (texte) texte.textContent = pct + ' %';
   }
 
   function afficherErreur(message) {
@@ -47,18 +37,18 @@
     if (csrfHeader && csrfToken) entetes[csrfHeader] = csrfToken;
 
     majCompteurs();
-    if (kanban.hasAttribute('data-prototype')) return;   /* prototype : pas de serveur */
     fetch(baseUrl + carte.getAttribute('data-id') + '/statut', { method: 'POST', headers: entetes, body: corps })
       .then(function (rep) {
-        if (rep.ok) return;
+        /* on recharge : la barre d'avancement est calculée par le serveur */
+        if (rep.ok) { window.location.reload(); return; }
         var texte = (rep.headers.get('Content-Type') || '').indexOf('text/plain') === 0;
         return rep.text().then(function (txt) {
-          /* on n'affiche que les messages courts en texte brut (pas une page d'erreur HTML) */
+          /* messages courts en texte brut seulement, pas une page d'erreur HTML */
           throw new Error(texte && txt && txt.length < 200 ? txt : 'Le changement de statut a été refusé (code ' + rep.status + ').');
         });
       })
       .catch(function (err) {
-        /* annulation : la carte retourne dans sa colonne d'origine, à la même position */
+        /* la carte retourne à sa position d'origine */
         var ref = evt.from.children[evt.oldIndex] || null;
         evt.from.insertBefore(carte, ref);
         majCompteurs();

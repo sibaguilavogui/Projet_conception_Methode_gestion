@@ -1,40 +1,49 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<html lang="fr">
+
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>PRJ-001 – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+<meta name="_csrf"/>
+<meta name="_csrf_header"/>
+<title>PRJ-001 – LAG Inc. (prototype)</title>
+<link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="../assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet"/>
+<link href="../assets/css/app.css" rel="stylesheet"/>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<a class="brand" href="/gestionnaire/tableau-bord">
+<a class="brand" href="tableau-bord.html">
 <span class="brand-mark">LAG</span>
 <span>LAG Inc.<small>Projets et temps</small></span>
 </a>
 <nav class="nav flex-column">
-<a class="nav-link" href="/gestionnaire/tableau-bord">
+<a class="nav-link" href="tableau-bord.html">
 <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+
+
 <div class="nav-section">Gestion</div>
-<a class="nav-link active" href="/gestionnaire/projets">
+<a class="nav-link active" href="projets.html">
 <i class="bi bi-folder2-open"></i> Projets</a>
-<a class="nav-link" href="/gestionnaire/taches">
+<a class="nav-link" href="taches.html">
 <i class="bi bi-list-task"></i> Tâches</a>
-<a class="nav-link" href="/gestionnaire/modeles">
+<a class="nav-link" href="modeles.html">
 <i class="bi bi-files"></i> Modèles</a>
-<a class="nav-link" href="/gestionnaire/approbations">
+<a class="nav-link" href="approbations.html">
 <i class="bi bi-check2-square"></i> Approbations
         <span class="badge rounded-pill text-bg-warning">0</span></a>
 <div class="nav-section">Suivi</div>
-<a class="nav-link" href="/gestionnaire/kanban">
+<a class="nav-link" href="kanban.html">
 <i class="bi bi-kanban"></i> Tableau Kanban</a>
-<a class="nav-link" href="/gestionnaire/estime-reel">
+<a class="nav-link" href="estime-reel.html">
 <i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+
+
+
+
+
 </nav>
 <div class="sidebar-footer">6GEI505 · UQAC</div>
 </aside>
@@ -45,26 +54,28 @@
 <i class="bi bi-list"></i></button>
 <nav aria-label="Fil d'Ariane">
 <ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+<li class="breadcrumb-item"><a href="tableau-bord.html">Accueil</a></li>
 <li aria-current="page" class="breadcrumb-item active">PRJ-001</li>
 </ol>
 </nav>
 </div>
-<div class="d-flex align-items-center gap-3">
+<div class="d-flex align-items-center gap-3"><div aria-label="Changer de vue" class="btn-group btn-group-sm proto-vues" role="group"><a class="btn btn-primary" href="../gestionnaire/projet-detail.html">Gestionnaire</a><a class="btn btn-outline-secondary" href="../employe/projet-detail.html">Employé</a><a class="btn btn-outline-secondary" href="../admin/utilisateurs.html">Admin</a></div>
 <div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+<span class="avatar">SG</span>
 <span class="d-none d-sm-block">
-<span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
-<span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
+<span class="name d-block">Siba Guilavogui</span>
+<span class="role">Gestionnaire de projet</span>
 </span>
 </div>
-<form method="post" th:action="@{/deconnexion}">
+<form action="../index.html" method="get">
 <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
 <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
 </form>
 </div>
 </header>
 <main class="content">
+
+
 <div class="page-head">
 <div>
 <div class="d-flex align-items-center gap-2 mb-1">
@@ -75,15 +86,18 @@
 <p>Migration des serveurs de fichiers et de la messagerie vers l’infonuagique.</p>
 </div>
 <div class="d-flex flex-wrap gap-2">
-<a class="btn btn-outline-secondary" href="/gestionnaire/kanban"><i class="bi bi-kanban me-1"></i>Kanban</a>
-<a class="btn btn-outline-secondary" href="/gestionnaire/projets"><i class="bi bi-pencil me-1"></i>Modifier</a>
+<a class="btn btn-outline-secondary" href="kanban.html"><i class="bi bi-kanban me-1"></i>Kanban</a>
+
+<a class="btn btn-outline-secondary" href="projets.html"><i class="bi bi-pencil me-1"></i>Modifier</a>
 <button class="btn btn-outline-secondary" data-bs-target="#modalModele" data-bs-toggle="modal" type="button">
 <i class="bi bi-files me-1"></i>Sauvegarder comme modèle</button>
 <span class="d-inline-block" tabindex="0" title="Un projet actif ne peut pas être supprimé. Passez-le d’abord en attente ou complété.">
 <button class="btn btn-outline-danger" data-bs-target="#modalSupprimer" data-bs-toggle="modal" disabled="" type="button"><i class="bi bi-trash"></i></button>
 </span>
+
 </div>
 </div>
+
 <div class="row g-3 mb-4">
 <div class="col-md-6 col-xl-3"><div class="card h-100"><div class="card-body">
 <div class="kpi-label mb-1">Gestionnaire</div>
@@ -107,10 +121,11 @@
 <div class="small text-muted mt-1">Part des tâches terminées</div>
 </div></div></div>
 </div>
+
 <div class="card">
 <div class="card-header d-flex justify-content-between align-items-center">
 <span>Tâches et sous-tâches</span>
-<a class="btn btn-sm btn-primary" href="/gestionnaire/projets"><i class="bi bi-plus-lg me-1"></i>Nouvelle tâche</a>
+<a class="btn btn-sm btn-primary" href="projets.html"><i class="bi bi-plus-lg me-1"></i>Nouvelle tâche</a>
 </div>
 <div class="table-responsive">
 <table class="table table-hover">
@@ -123,7 +138,7 @@
 <td><span class="d-inline-flex gap-1">
 <span class="avatar avatar-sm">AB</span></span></td>
 <td>
-<form action="/gestionnaire/projet-detail" method="get">
+<form action="projet-detail.html" method="get">
 <select aria-label="Statut de la tâche" class="form-select form-select-sm w-auto" data-auto-submit="" name="statut">
 <option value="ACTIVE">Active</option>
 <option value="EN_ATTENTE">En attente</option>
@@ -131,12 +146,15 @@
 <option value="TERMINEE">Terminée / fermée</option>
 </select>
 </form>
+
 </td>
 <td class="text-end tabular">40 h</td>
 <td class="text-end tabular">38 h</td>
 <td class="text-end text-nowrap">
-<a class="btn btn-sm btn-light" href="/gestionnaire/projets" title="Ajouter une sous-tâche"><i class="bi bi-node-plus"></i></a>
-<a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail" title="Modifier la tâche"><i class="bi bi-pencil"></i></a>
+
+<a class="btn btn-sm btn-light" href="projets.html" title="Ajouter une sous-tâche"><i class="bi bi-node-plus"></i></a>
+<a class="btn btn-sm btn-light" href="projet-detail.html" title="Modifier la tâche"><i class="bi bi-pencil"></i></a>
+
 </td>
 </tr>
 <tr class="tree-row" data-niveau="1" style="--niveau:1">
@@ -144,31 +162,32 @@
 <td><span class="avatar avatar-sm">AB</span></td>
 <td><select class="form-select form-select-sm w-auto"><option>Terminée / fermée</option></select></td>
 <td class="text-end tabular">16 h</td><td class="text-end tabular">14 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
+<td class="text-end"><a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-pencil"></i></a></td></tr>
 <tr class="tree-row" data-niveau="1" style="--niveau:1">
 <td><i class="bi bi-arrow-return-right tree-toggle"></i><span class="nom-tache">T1.2 – Conception de l’architecture</span></td>
 <td><span class="d-inline-flex gap-1"><span class="avatar avatar-sm">SG</span><span class="avatar avatar-sm">AD</span></span></td>
 <td><select class="form-select form-select-sm w-auto"><option>En révision</option></select></td>
 <td class="text-end tabular">24 h</td><td class="text-end tabular">24 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
+<td class="text-end"><a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-pencil"></i></a></td></tr>
 <tr class="tree-row" data-niveau="0" style="--niveau:0">
 <td><i class="bi bi-folder2 tree-toggle"></i><span class="nom-tache">T2 – Développement</span></td>
 <td><span class="d-inline-flex gap-1"><span class="avatar avatar-sm">IB</span><span class="avatar avatar-sm">SG</span></span></td>
 <td><select class="form-select form-select-sm w-auto"><option>Active</option></select></td>
 <td class="text-end tabular">160 h</td><td class="text-end tabular">78 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
+<td class="text-end"><a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-pencil"></i></a></td></tr>
 <tr class="tree-row" data-niveau="1" style="--niveau:1">
 <td><i class="bi bi-arrow-return-right tree-toggle"></i><span class="nom-tache">T2.1 – Développement backend</span></td>
 <td><span class="avatar avatar-sm">IB</span></td>
 <td><select class="form-select form-select-sm w-auto"><option>Active</option></select></td>
 <td class="text-end tabular">80 h</td><td class="text-end tabular text-danger fw-semibold">86 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
+<td class="text-end"><a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-pencil"></i></a></td></tr>
 <tr class="tree-row" data-niveau="2" style="--niveau:2">
 <td><i class="bi bi-arrow-return-right tree-toggle"></i><span class="nom-tache">T2.1.1 – Couche d’accès aux données</span></td>
 <td><span class="avatar avatar-sm">AD</span></td>
 <td><select class="form-select form-select-sm w-auto"><option>En attente</option></select></td>
 <td class="text-end tabular">20 h</td><td class="text-end tabular">6 h</td>
-<td class="text-end"><a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="/gestionnaire/projet-detail"><i class="bi bi-pencil"></i></a></td></tr>
+<td class="text-end"><a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-node-plus"></i></a> <a class="btn btn-sm btn-light" href="projet-detail.html"><i class="bi bi-pencil"></i></a></td></tr>
+
 </tbody>
 </table>
 </div>
@@ -177,8 +196,9 @@
 </main>
 </div>
 </div>
+
 <div aria-hidden="true" aria-labelledby="titreModele" class="modal fade" id="modalModele" tabindex="-1">
-<div class="modal-dialog"><form action="/gestionnaire/projets" class="modal-content" method="get">
+<div class="modal-dialog"><form action="projets.html" class="modal-content" method="get">
 <div class="modal-header"><h2 class="modal-title fs-5" id="titreModele">Sauvegarder comme modèle</h2>
 <button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
 <div class="modal-body">
@@ -190,8 +210,9 @@
 <button class="btn btn-primary" type="submit">Créer le modèle</button></div>
 </form></div>
 </div>
+
 <div aria-hidden="true" aria-labelledby="titreSuppr" class="modal fade" id="modalSupprimer" tabindex="-1">
-<div class="modal-dialog"><form action="/gestionnaire/projets" class="modal-content" method="get">
+<div class="modal-dialog"><form action="projets.html" class="modal-content" method="get">
 <div class="modal-header"><h2 class="modal-title fs-5" id="titreSuppr">Supprimer le projet</h2>
 <button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
 <div class="modal-body"><p class="mb-0">Le projet <strong>PRJ-001</strong> et toutes ses tâches seront supprimés définitivement.</p></div>
@@ -199,7 +220,9 @@
 <button class="btn btn-danger" type="submit">Supprimer</button></div>
 </form></div>
 </div>
-<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
-<script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
+
+<script src="../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/app.js"></script>
+
 </body>
 </html>

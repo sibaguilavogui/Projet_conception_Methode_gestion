@@ -1,116 +1,212 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>Estimé vs réel – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Estimé vs réel – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/gestionnaire/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<a class="nav-link" href="/gestionnaire/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<div class="nav-section">Gestion</div>
-<a class="nav-link" href="/gestionnaire/projets">
-<i class="bi bi-folder2-open"></i> Projets</a>
-<a class="nav-link" href="/gestionnaire/taches">
-<i class="bi bi-list-task"></i> Tâches</a>
-<a class="nav-link" href="/gestionnaire/modeles">
-<i class="bi bi-files"></i> Modèles</a>
-<a class="nav-link" href="/gestionnaire/approbations">
-<i class="bi bi-check2-square"></i> Approbations
-        <span class="badge rounded-pill text-bg-warning">0</span></a>
-<div class="nav-section">Suivi</div>
-<a class="nav-link" href="/gestionnaire/kanban">
-<i class="bi bi-kanban"></i> Tableau Kanban</a>
-<a class="nav-link active" href="/gestionnaire/estime-reel">
-<i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">Estimé vs réel</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
-<span class="d-none d-sm-block">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/gestionnaire/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <a class="nav-link" href="/gestionnaire/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <div class="nav-section">Gestion</div>
+            <a class="nav-link" href="/gestionnaire/projets">
+                <i class="bi bi-folder2-open"></i> Projets</a>
+            <a class="nav-link" href="/gestionnaire/taches">
+                <i class="bi bi-list-task"></i> Tâches</a>
+            <a class="nav-link" href="/gestionnaire/modeles">
+                <i class="bi bi-files"></i> Modèles</a>
+            <a class="nav-link" href="/gestionnaire/approbations">
+                <i class="bi bi-check2-square"></i> Approbations
+                <span class="badge rounded-pill text-bg-warning" th:if="${nbApprobations > 0}"
+                      th:text="${nbApprobations}">0</span></a>
+            <div class="nav-section">Suivi</div>
+            <a class="nav-link" href="/gestionnaire/kanban">
+                <i class="bi bi-kanban"></i> Tableau Kanban</a>
+            <a class="nav-link active" href="/gestionnaire/estime-reel">
+                <i class="bi bi-bar-chart-line"></i> Estimé vs réel</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/gestionnaire/tableau-bord">Accueil</a></li>
+                        <li aria-current="page" class="breadcrumb-item active">Estimé vs réel</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">SG</span>
+                    <span class="d-none d-sm-block">
 <span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Siba Guilavogui</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Gestionnaire de projet</span>
 </span>
-</div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
-</div>
-</header>
-<main class="content">
-<div class="page-head">
-<div><h1>Heures estimées vs réelles</h1><p>Les heures réelles additionnent toutes les saisies de temps des tâches.</p></div>
-<form action="/gestionnaire/estime-reel" class="d-flex align-items-center gap-2" method="get">
-<label class="form-label mb-0" for="projet">Projet</label>
-<select class="form-select" data-auto-submit="" id="projet" name="projet">
-<option selected="" value="">Aucun projet</option>
-</select>
-</form>
-</div>
-<div class="row g-3 mb-4">
-<div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-green"><i class="bi bi-wallet2"></i></span>
-<div><div class="kpi-value"><span>—</span></div><div class="kpi-label">Budget du projet</div></div></div></div></div>
-<div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-violet"><i class="bi bi-calculator"></i></span>
-<div><div class="kpi-value"><span>—</span></div><div class="kpi-label">Total estimé des tâches</div></div></div></div></div>
-<div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-green"><i class="bi bi-clock-history"></i></span>
-<div><div class="kpi-value"><span>—</span></div><div class="kpi-label">Total réel saisi</div></div></div></div></div>
-<div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-green"><i class="bi bi-arrow-left-right"></i></span>
-<div><div class="kpi-value"><span>—</span></div>
-<div class="kpi-label">Écart réel – estimé</div></div></div></div></div>
-</div>
-<div class="card mb-4">
-<div class="card-header">Comparaison par tâche</div>
-<div class="card-body"><div style="position:relative; height: 360px"><canvas aria-label="Graphique des heures estimées et réelles par tâche" id="graphique" role="img"></canvas></div></div>
-</div>
-<div class="alert alert-info" role="status">Aucune donnée à comparer pour le moment. Créez un projet et des tâches pour afficher le suivi.</div>
-<div class="card">
-<div class="table-responsive">
-<table class="table table-hover">
-<thead><tr><th>Tâche</th><th class="text-end">Estimé</th><th class="text-end">Réel</th><th class="text-end">Écart</th><th style="width:28%">Consommation</th></tr></thead>
-<tbody>
-<tr><td class="empty-state" colspan="5"><i class="bi bi-bar-chart"></i>Aucune tâche à afficher.</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-</main>
-</div>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+
+
+            <div class="page-head">
+                <div>
+                    <h1>Heures estimées vs réelles</h1>
+                </div>
+                <form action="/gestionnaire/estime-reel" class="d-flex align-items-center gap-2" method="get">
+                    <label class="form-label mb-0 text-nowrap" for="projet">Projet</label>
+                    <select class="form-select" id="projet" name="projet" onchange="this.form.submit()">
+                        <optgroup label="Mes projets" th:if="${!#lists.isEmpty(mesProjets)}">
+                            <option th:each="p : ${mesProjets}" th:selected="${p.idProjet == idProjet}"
+                                    th:text="${p.codeProjet} + ' – ' + ${p.titre}" th:value="${p.idProjet}">PRJ-001 – Projet</option>
+                        </optgroup>
+                        <optgroup label="Autres gestionnaires" th:if="${!#lists.isEmpty(autresProjets)}">
+                            <option th:each="p : ${autresProjets}" th:selected="${p.idProjet == idProjet}"
+                                    th:text="${p.codeProjet} + ' – ' + ${p.titre}" th:value="${p.idProjet}">PRJ-002 – Projet</option>
+                        </optgroup>
+                    </select>
+                </form>
+            </div>
+
+            <div class="card" th:if="${suivi == null}">
+                <div class="card-body empty-state"><i class="bi bi-bar-chart-line"></i>Aucun projet à suivre.</div>
+            </div>
+
+            <div th:if="${suivi != null}">
+
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                    <code th:text="${suivi.projet.codeProjet}">PRJ-001</code>
+                    <span class="fw-semibold" th:text="${suivi.projet.titre}">Titre</span>
+                    <span th:class="${suivi.projet.statutProjet.css}" th:text="${suivi.projet.statutProjet.libelle}">Actif</span>
+                    <span class="statut statut-retard" th:if="${suivi.projet.enRetard}">En retard</span>
+                    <span class="small text-secondary ms-auto" th:text="${suivi.projet.gestionnaire.nomComplet}">Gestionnaire</span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                        <span class="kpi-icon tone-violet"><i class="bi bi-folder2-open"></i></span>
+                        <div><div class="kpi-value" th:text="${#numbers.formatDecimal(suivi.progression.estime, 1, 0)} + ' h'">0 h</div>
+                            <div class="kpi-label">Budget du projet</div></div>
+                    </div></div></div>
+                    <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                        <span class="kpi-icon tone-violet"><i class="bi bi-list-task"></i></span>
+                        <div><div class="kpi-value" th:text="${#numbers.formatDecimal(suivi.progression.estimeAvancement, 1, 0)} + ' h'">0 h</div>
+                            <div class="kpi-label">Total estimé des tâches</div></div>
+                    </div></div></div>
+                    <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                        <span class="kpi-icon tone-green"><i class="bi bi-clock-history"></i></span>
+                        <div><div class="kpi-value" th:text="${#numbers.formatDecimal(suivi.progression.totalReel, 1, 0)} + ' h'">0 h</div>
+                            <div class="kpi-label">Total réel saisi</div></div>
+                    </div></div></div>
+                    <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                        <span class="kpi-icon" th:classappend="${suivi.progression.ecartTaches.signum() > 0} ? 'tone-red' : 'tone-green'">
+                            <i class="bi bi-arrow-left-right"></i></span>
+                        <div><div class="kpi-value" th:classappend="${suivi.progression.ecartTaches.signum() > 0} ? 'text-danger'"
+                                  th:text="${#numbers.formatDecimal(suivi.progression.ecartTaches, 1, 0)} + ' h'">0 h</div>
+                            <div class="kpi-label">Écart réel − estimé</div></div>
+                    </div></div></div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+                            <span class="fw-semibold">Comparaison par tâche</span>
+                            <span class="small text-secondary">
+                                <span class="d-inline-block rounded-1 me-1" style="width:10px;height:10px;background:#6366f1"></span>Estimé
+                                <span class="d-inline-block rounded-1 ms-3 me-1" style="width:10px;height:10px;background:#16a34a"></span>Réel
+                            </span>
+                        </div>
+
+                        <div class="mb-3" th:each="l : ${lignes}">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span th:text="${l.tache.nomTache}">Tâche</span>
+                                <span class="tabular text-secondary" th:text="${#numbers.formatDecimal(l.progression.estime, 1, 1)} + ' h estimé · ' + ${#numbers.formatDecimal(l.progression.totalReel, 1, 1)} + ' h réel'">0 h</span>
+                            </div>
+                            <div class="progress mb-1" style="height: 9px">
+                                <div class="progress-bar" th:style="'width:' + ${l.pourcentEstime} + '%;background-color:#6366f1'"></div>
+                            </div>
+                            <div class="progress" style="height: 9px">
+                                <div class="progress-bar" th:style="'width:' + ${l.pourcentReel} + '%;background-color:#16a34a'"></div>
+                            </div>
+                        </div>
+
+                        <div class="small text-secondary" th:if="${echelle.signum() > 0}"
+                             th:text="'Échelle : 0 à ' + ${#numbers.formatDecimal(echelle, 1, 1)} + ' h'">Échelle</div>
+                        <div class="empty-state" th:if="${#lists.isEmpty(lignes)}"><i class="bi bi-list-task"></i>Aucune tâche sur ce projet.</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead><tr>
+                                <th>Tâche</th>
+                                <th class="text-end">Estimé</th>
+                                <th class="text-end">Réel</th>
+                                <th class="text-end">Écart</th>
+                                <th style="width: 24%">Consommation</th>
+                            </tr></thead>
+                            <tbody>
+                            <tr th:each="l : ${lignes}">
+                                <td>
+                                    <span th:style="'display:inline-block;width:' + ${l.niveau * 20} + 'px'"></span>
+                                    <i class="bi bi-arrow-return-right text-secondary me-1" th:if="${l.niveau > 0}"></i>
+                                    <span class="fw-semibold" th:text="${l.tache.nomTache}">Conception</span>
+                                </td>
+                                <td class="text-end tabular">
+                                    <div th:text="${#numbers.formatDecimal(l.progression.estime, 1, 1)} + ' h'">0 h</div>
+                                    <div class="small text-secondary"
+                                         th:if="${!l.tache.sansSousTaches and !l.tache.enveloppeDepassee}"
+                                         th:text="${#numbers.formatDecimal(l.tache.heuresNonReparties, 1, 1)} + ' h + sous-tâches'">0 h + sous-tâches</div>
+                                    <div class="small text-danger"
+                                         th:if="${!l.tache.sansSousTaches and l.tache.enveloppeDepassee}">
+                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                        <span th:text="'sous-tâches au-delà de l''enveloppe'">sous-tâches au-delà</span>
+                                    </div>
+                                </td>
+                                <td class="text-end tabular" th:text="${#numbers.formatDecimal(l.progression.totalReel, 1, 1)} + ' h'">0 h</td>
+                                <td class="text-end tabular" th:classappend="${l.progression.ecartTaches.signum() > 0} ? 'text-danger fw-semibold'"
+                                    th:text="${#numbers.formatDecimal(l.progression.ecartTaches, 1, 1)} + ' h'">0 h</td>
+                                <td>
+                                    <div class="progress" style="height: 8px">
+                                        <div class="progress-bar bg-success" th:style="'width:' + ${l.progression.pourcentApprouve} + '%'"></div>
+                                        <div class="progress-bar progress-bar-striped bg-warning" th:style="'width:' + ${l.progression.pourcentEnAttente} + '%'"></div>
+                                    </div>
+                                    <div class="small text-secondary tabular mt-1" th:text="${l.progression.pourcentConsomme} + ' %'">0 %</div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(lignes)}">
+                                <td class="empty-state" colspan="5"><i class="bi bi-list-task"></i>Aucune tâche sur ce projet.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
 </div>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
-<script src="/assets/vendor/chartjs/chart.umd.js" th:src="@{/assets/vendor/chartjs/chart.umd.js}"></script>
-<script>const donneesGraphique = [];</script>
-<script src="/assets/js/estime-reel.js" th:src="@{/assets/js/estime-reel.js}"></script>
 </body>
 </html>

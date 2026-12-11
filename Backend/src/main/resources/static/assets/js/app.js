@@ -1,6 +1,4 @@
-/* =====================================================================
-   LAG Inc. – comportements communs à toutes les pages
-   ===================================================================== */
+/* Comportements communs à toutes les pages. */
 (function () {
   'use strict';
 
@@ -66,8 +64,7 @@
     });
   }
 
-  /* Suppression d'un modèle avec confirmation stricte (US-16) :
-     le bouton ne s'active que si le code tapé est identique au code du modèle. */
+  /* US-16 : le bouton ne s'active que si le code tapé est celui du modèle. */
   var modalSuppr = document.getElementById('modalSupprimerModele');
   if (modalSuppr) {
     var champ = modalSuppr.querySelector('[data-confirmation-stricte]');

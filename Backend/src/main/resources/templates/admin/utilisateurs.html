@@ -1,152 +1,199 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>Utilisateurs – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Utilisateurs – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/admin/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<div class="nav-section">Administration</div>
-<a class="nav-link" href="/admin/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<a class="nav-link active" href="/admin/utilisateurs">
-<i class="bi bi-people"></i> Utilisateurs</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/admin/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">Utilisateurs</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">AD</span>
-<span class="d-none d-sm-block">
-<span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Abdramane Dramé</span>
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/admin/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <div class="nav-section">Administration</div>
+            <a class="nav-link" href="/admin/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <a class="nav-link active" href="/admin/utilisateurs">
+                <i class="bi bi-people"></i> Utilisateurs</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/admin/tableau-bord">Accueil</a></li>
+                        <li aria-current="page" class="breadcrumb-item active">Utilisateurs</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">AD</span>
+                    <span class="d-none d-sm-block">
+<span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Admin LAG</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Administrateur</span>
 </span>
-</div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
-</div>
-</header>
-<main class="content">
-<div class="alert alert-success" th:if="${messageSucces}"><i class="bi bi-check-circle me-1"></i><span th:text="${messageSucces}">Message</span></div>
-<div class="alert alert-danger" th:if="${messageErreur}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${messageErreur}">Erreur</span></div>
-<div class="page-head">
-<div><h1>Administration des utilisateurs</h1><p>Créez les comptes, attribuez les rôles et désactivez les accès.</p></div>
-<button class="btn btn-primary" data-action="/admin/utilisateurs" data-bs-target="#modalUtilisateur" data-bs-toggle="modal" data-mode="creer" type="button"><i class="bi bi-person-plus me-1"></i>Ajouter un utilisateur</button>
-</div>
-<div class="card">
-<form action="/admin/utilisateurs" class="card-body border-bottom d-flex flex-wrap gap-2" method="get">
-<div class="input-group" style="max-width: 360px">
-<span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
-<input aria-label="Rechercher un utilisateur" class="form-control" name="q" placeholder="Rechercher un nom ou un courriel" th:value="${q}" type="search"/>
-</div>
-<select aria-label="Filtrer par rôle" class="form-select w-auto" data-auto-submit="" name="role">
-<option value="">Tous les rôles</option>
-<option th:selected="${role == 'ADMIN'}" value="ADMIN">Administrateur</option>
-<option th:selected="${role == 'GESTIONNAIRE'}" value="GESTIONNAIRE">Gestionnaire</option>
-<option th:selected="${role == 'EMPLOYE'}" value="EMPLOYE">Employé</option>
-</select>
-<button class="btn btn-outline-secondary" type="submit">Rechercher</button>
-</form>
-<div class="table-responsive">
-<table class="table table-hover">
-<thead><tr><th>Nom</th><th>Courriel</th><th>Rôle</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
-<tbody>
-<tr th:classappend="${!u.estActif} ? 'text-muted'" th:each="u : ${utilisateurs}">
-<td><span class="d-inline-flex align-items-center gap-2"><span class="avatar avatar-sm" th:text="${u.initiales}">AB</span>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+            <div class="alert alert-success" th:if="${messageSucces}"><i class="bi bi-check-circle me-1"></i><span th:text="${messageSucces}">Message</span></div>
+            <div class="alert alert-danger" th:if="${messageErreur}"><i class="bi bi-exclamation-triangle me-1"></i><span th:text="${messageErreur}">Erreur</span></div>
+
+            <div class="page-head">
+                <div><h1>Administration des utilisateurs</h1></div>
+                <button class="btn btn-primary" data-action="/admin/utilisateurs" data-bs-target="#modalUtilisateur" data-bs-toggle="modal" data-mode="creer" type="button"><i class="bi bi-person-plus me-1"></i>Ajouter un utilisateur</button>
+            </div>
+
+            <!-- Demandes en attente -->
+            <div class="card mb-4" th:if="${!#lists.isEmpty(enAttente)}">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-hourglass-split text-warning"></i>
+                    <span class="fw-semibold">Demandes en attente</span>
+                    <span class="badge rounded-pill text-bg-warning" th:text="${#lists.size(enAttente)}">0</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Nom</th><th>Courriel</th><th class="text-end">Rôle à attribuer</th></tr></thead>
+                        <tbody>
+                        <tr th:each="d : ${enAttente}">
+                            <td><span class="d-inline-flex align-items-center gap-2"><span class="avatar avatar-sm" th:text="${d.initiales}">AB</span>
+<span class="fw-semibold" th:text="${d.nomComplet}">Nom</span></span></td>
+                            <td th:text="${d.courriel}">courriel</td>
+                            <td class="text-end text-nowrap">
+                                <form class="d-inline-flex align-items-center gap-2" method="post" th:action="@{/admin/utilisateurs/{id}/activer(id=${d.idUtilisateur})}">
+                                    <select class="form-select form-select-sm w-auto" name="role" required="">
+                                        <option value="EMPLOYE">Employé</option>
+                                        <option value="GESTIONNAIRE">Gestionnaire de projet</option>
+                                        <option value="ADMIN">Administrateur</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-check2 me-1"></i>Activer</button>
+                                </form>
+                                <form class="d-inline" method="post" th:action="@{/admin/utilisateurs/{id}/statut(id=${d.idUtilisateur})}">
+                                    <input name="statut" type="hidden" value="DESACTIVE"/>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-x-lg me-1"></i>Refuser</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tous les comptes -->
+            <div class="card">
+                <form action="/admin/utilisateurs" class="card-body border-bottom d-flex flex-wrap gap-2" method="get">
+                    <div class="input-group" style="max-width: 320px">
+                        <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                        <input aria-label="Rechercher un utilisateur" class="form-control" name="q" placeholder="Rechercher un nom ou un courriel" th:value="${q}" type="search"/>
+                    </div>
+                    <select aria-label="Filtrer par rôle" class="form-select w-auto" data-auto-submit="" name="role">
+                        <option value="">Tous les rôles</option>
+                        <option th:selected="${role == 'ADMIN'}" value="ADMIN">Administrateur</option>
+                        <option th:selected="${role == 'GESTIONNAIRE'}" value="GESTIONNAIRE">Gestionnaire</option>
+                        <option th:selected="${role == 'EMPLOYE'}" value="EMPLOYE">Employé</option>
+                    </select>
+                    <select aria-label="Filtrer par statut" class="form-select w-auto" data-auto-submit="" name="statut">
+                        <option value="">Tous les statuts</option>
+                        <option th:selected="${statut == 'EN_ATTENTE'}" value="EN_ATTENTE">En attente</option>
+                        <option th:selected="${statut == 'ACTIF'}" value="ACTIF">Actif</option>
+                        <option th:selected="${statut == 'DESACTIVE'}" value="DESACTIVE">Désactivé</option>
+                    </select>
+                    <button class="btn btn-outline-secondary" type="submit">Rechercher</button>
+                </form>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead><tr><th>Nom</th><th>Courriel</th><th>Rôle</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:classappend="${!u.actif} ? 'text-muted'" th:each="u : ${utilisateurs}">
+                            <td><span class="d-inline-flex align-items-center gap-2"><span class="avatar avatar-sm" th:text="${u.initiales}">AB</span>
 <span class="fw-semibold" th:text="${u.nomComplet}">Nom</span></span></td>
-<td th:text="${u.courriel}">courriel</td>
-<td><span th:class="'role-badge ' + ${u.roleCss}" th:text="${u.libelleRole}">Rôle</span></td>
-<td><span th:class="${u.estActif} ? 'statut statut-actif' : 'statut statut-brouillon'" th:text="${u.estActif} ? 'Actif' : 'Désactivé'">Actif</span></td>
-<td class="text-end text-nowrap">
-<button class="btn btn-sm btn-light" data-bs-target="#modalUtilisateur" data-bs-toggle="modal" data-mode="modifier" th:attr="data-action=@{/admin/utilisateurs/{id}(id=${u.idUtilisateur})},data-prenom=${u.prenom},data-nom=${u.nom},data-courriel=${u.courriel},data-role=${u.codeRole}" type="button">
-<i class="bi bi-pencil me-1"></i>Modifier</button>
-<form class="d-inline" method="post" th:action="@{/admin/utilisateurs/{id}/courriel(id=${u.idUtilisateur})}">
-<button class="btn btn-sm btn-outline-primary" title="Envoyer ses informations de compte par courriel" type="submit"><i class="bi bi-envelope me-1"></i>Courriel</button>
-</form>
-<form class="d-inline" method="post" th:action="@{/admin/utilisateurs/{id}/actif(id=${u.idUtilisateur})}">
-<input name="actif" th:value="${!u.estActif}" type="hidden"/>
-<button class="btn btn-sm btn-outline-danger" th:if="${u.estActif}" type="submit"><i class="bi bi-person-slash me-1"></i>Désactiver</button>
-<button class="btn btn-sm btn-outline-success" th:unless="${u.estActif}" type="submit"><i class="bi bi-person-check me-1"></i>Réactiver</button>
-</form>
-</td>
-</tr>
-<tr th:if="${#lists.isEmpty(utilisateurs)}"><td class="empty-state" colspan="5"><i class="bi bi-people"></i>Aucun utilisateur trouvé.</td></tr>
-</tbody>
-</table>
+                            <td th:text="${u.courriel}">courriel</td>
+                            <td><span th:class="'role-badge ' + ${u.roleCss}" th:text="${u.libelleRole}">Rôle</span></td>
+                            <td><span th:class="${u.statutCompte.css}" th:text="${u.statutCompte.libelle}">Actif</span></td>
+                            <td class="text-end text-nowrap">
+                                <button class="btn btn-sm btn-light" data-bs-target="#modalUtilisateur" data-bs-toggle="modal" data-mode="modifier" th:attr="data-action=@{/admin/utilisateurs/{id}(id=${u.idUtilisateur})},data-prenom=${u.prenom},data-nom=${u.nom},data-courriel=${u.courriel},data-role=${u.codeRole}" type="button">
+                                    <i class="bi bi-pencil me-1"></i>Modifier</button>
+                                <form class="d-inline" method="post" th:action="@{/admin/utilisateurs/{id}/statut(id=${u.idUtilisateur})}" th:if="${u.actif}">
+                                    <input name="statut" type="hidden" value="DESACTIVE"/>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-person-slash me-1"></i>Désactiver</button>
+                                </form>
+                                <form class="d-inline" method="post" th:action="@{/admin/utilisateurs/{id}/statut(id=${u.idUtilisateur})}" th:if="${u.desactive}">
+                                    <input name="statut" type="hidden" value="ACTIF"/>
+                                    <button class="btn btn-sm btn-outline-success" type="submit"><i class="bi bi-person-check me-1"></i>Réactiver</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(utilisateurs)}"><td class="empty-state" colspan="5"><i class="bi bi-people"></i>Aucun utilisateur.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- rouvre la fenêtre après une erreur de validation -->
+            <button data-bs-target="#modalUtilisateur" data-bs-toggle="modal" hidden="" id="rouvrirFormulaire" th:attr="data-action=${actionRefusee},data-mode=${modeRefuse},data-prenom=${formulaireRefuse.prenom},data-nom=${formulaireRefuse.nom},data-courriel=${formulaireRefuse.courriel},data-role=${formulaireRefuse.role}" th:if="${formulaireRefuse}" type="button"></button>
+        </main>
+    </div>
 </div>
-</div>
-<p class="legende-chiffres mt-2">Un compte désactivé ne peut plus se connecter ; son historique d’heures est conservé.</p>
-<!-- après une erreur, ce bouton invisible rouvre la fenêtre avec ce qui avait été saisi -->
-<button data-bs-target="#modalUtilisateur" data-bs-toggle="modal" hidden="" id="rouvrirFormulaire" th:attr="data-action=${actionRefusee},data-mode=${modeRefuse},data-prenom=${formulaireRefuse.prenom},data-nom=${formulaireRefuse.nom},data-courriel=${formulaireRefuse.courriel},data-role=${formulaireRefuse.role}" th:if="${formulaireRefuse}" type="button"></button>
-</main>
-</div>
-</div>
+
 <div aria-hidden="true" aria-labelledby="titreUtilisateur" class="modal fade" id="modalUtilisateur" tabindex="-1">
-<div class="modal-dialog"><form action="/admin/utilisateurs" class="modal-content" method="post" th:action="@{/admin/utilisateurs}">
-<div class="modal-header"><h2 class="modal-title fs-5" id="titreUtilisateur">Ajouter un utilisateur</h2>
-<button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
-<div class="modal-body"><div class="row g-3">
-<div class="col-6"><label class="form-label" for="uPrenom">Prénom *</label><input class="form-control" id="uPrenom" maxlength="50" name="prenom" required=""/></div>
-<div class="col-6"><label class="form-label" for="uNom">Nom *</label><input class="form-control" id="uNom" maxlength="50" name="nom" required=""/></div>
-<div class="col-12"><label class="form-label" for="uCourriel">Courriel *</label>
-<input class="form-control" id="uCourriel" maxlength="100" name="courriel" placeholder="prenom.nom@laginc.com" required="" type="email"/>
-<div class="form-text">Doit être unique.</div></div>
-<div class="col-12"><label class="form-label" for="uRole">Rôle *</label>
-<select class="form-select" id="uRole" name="role" required="">
-<option value="EMPLOYE">Employé</option><option value="GESTIONNAIRE">Gestionnaire de projet</option><option value="ADMIN">Administrateur</option>
-</select></div>
-<div class="col-12"><label class="form-label" for="uMotDePasse">Mot de passe initial <span data-mdp-requis="">*</span></label>
-<input autocomplete="new-password" class="form-control" id="uMotDePasse" minlength="8" name="motDePasse" type="password"/>
-<div class="form-text" data-mdp-aide="">8 caractères minimum. Il est enregistré sous forme hachée.</div></div>
-</div></div>
-<div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
-<button class="btn btn-primary" type="submit">Enregistrer</button></div>
-</form></div>
+    <div class="modal-dialog"><form action="/admin/utilisateurs" class="modal-content" method="post" th:action="@{/admin/utilisateurs}">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="titreUtilisateur">Ajouter un utilisateur</h2>
+            <button aria-label="Fermer" class="btn-close" data-bs-dismiss="modal" type="button"></button></div>
+        <div class="modal-body"><div class="row g-3">
+            <div class="col-6"><label class="form-label" for="uPrenom">Prénom *</label><input class="form-control" id="uPrenom" maxlength="50" name="prenom" required=""/></div>
+            <div class="col-6"><label class="form-label" for="uNom">Nom *</label><input class="form-control" id="uNom" maxlength="50" name="nom" required=""/></div>
+            <div class="col-12"><label class="form-label" for="uCourriel">Courriel *</label>
+                <input class="form-control" id="uCourriel" maxlength="100" name="courriel" placeholder="prenom.nom@laginc.com" required="" type="email"/>
+                <div class="form-text">Doit être unique et se terminer par <code>@laginc.com</code>.</div></div>
+            <div class="col-12"><label class="form-label" for="uRole">Rôle *</label>
+                <select class="form-select" id="uRole" name="role" required="">
+                    <option value="EMPLOYE">Employé</option><option value="GESTIONNAIRE">Gestionnaire de projet</option><option value="ADMIN">Administrateur</option>
+                </select></div>
+            <div class="col-12"><label class="form-label" for="uMotDePasse">Mot de passe initial <span data-mdp-requis="">*</span></label>
+                <input autocomplete="new-password" class="form-control" id="uMotDePasse" minlength="8" name="motDePasse" type="password"/>
+                <div class="form-text" data-mdp-aide="">8 caractères minimum.</div>
+                <div class="form-text">Compte actif immédiatement.</div></div>
+        </div></div>
+        <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal" type="button">Annuler</button>
+            <button class="btn btn-primary" type="submit">Enregistrer</button></div>
+    </form></div>
 </div>
+
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
 <script>
-/* Après une erreur de validation du serveur, la fenêtre se rouvre avec les valeurs saisies. */
-(function () {
-  var bouton = document.getElementById('rouvrirFormulaire');
-  if (!bouton) return;
-  var modal = document.getElementById('modalUtilisateur');
-  modal.addEventListener('show.bs.modal', function (e) {
-    if (e.relatedTarget !== bouton) return;
-    var f = modal.querySelector('form');
-    f.prenom.value = bouton.getAttribute('data-prenom') || '';
-    f.nom.value = bouton.getAttribute('data-nom') || '';
-    f.courriel.value = bouton.getAttribute('data-courriel') || '';
-    f.role.value = bouton.getAttribute('data-role') || 'EMPLOYE';
-  });
-  bouton.click();
-})();
+    /* Après une erreur de validation du serveur, la fenêtre se rouvre avec les valeurs saisies. */
+    (function () {
+      var bouton = document.getElementById('rouvrirFormulaire');
+      if (!bouton) return;
+      var modal = document.getElementById('modalUtilisateur');
+      modal.addEventListener('show.bs.modal', function (e) {
+        if (e.relatedTarget !== bouton) return;
+        var f = modal.querySelector('form');
+        f.prenom.value = bouton.getAttribute('data-prenom') || '';
+        f.nom.value = bouton.getAttribute('data-nom') || '';
+        f.courriel.value = bouton.getAttribute('data-courriel') || '';
+        f.role.value = bouton.getAttribute('data-role') || 'EMPLOYE';
+      });
+      bouton.click();
+    })();
 </script>
 </body>
 </html>

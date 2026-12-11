@@ -1,5 +1,6 @@
 package com.laginc.gestion.securite;
 
+import com.laginc.gestion.modele.StatutCompte;
 import com.laginc.gestion.modele.Utilisateur;
 import java.util.Collection;
 import java.util.List;
@@ -13,7 +14,7 @@ public class DetailsUtilisateur implements UserDetails {
     private final Long id;
     private final String courriel;
     private final String motDePasseHash;
-    private final boolean actif;
+    private final StatutCompte statut;
     private final String codeRole;
     private final String libelleRole;
     private final String pageAccueil;
@@ -25,7 +26,7 @@ public class DetailsUtilisateur implements UserDetails {
         this.id = u.getIdUtilisateur();
         this.courriel = u.getCourriel();
         this.motDePasseHash = u.getMotDePasseHash();
-        this.actif = u.peutSeConnecter();
+        this.statut = u.getStatutCompte();
         this.codeRole = u.getCodeRole();
         this.libelleRole = u.getLibelleRole();
         this.pageAccueil = u.getPageAccueil();
@@ -41,9 +42,14 @@ public class DetailsUtilisateur implements UserDetails {
 
     @Override public String getPassword() { return motDePasseHash; }
     @Override public String getUsername() { return courriel; }
-    @Override public boolean isEnabled() { return actif; }
+
+    /** Compte désactivé : Spring Security lève DisabledException. */
+    @Override public boolean isEnabled() { return statut != StatutCompte.DESACTIVE; }
+
+    /** Compte en attente d'approbation : Spring Security lève LockedException. */
+    @Override public boolean isAccountNonLocked() { return statut != StatutCompte.EN_ATTENTE; }
+
     @Override public boolean isAccountNonExpired() { return true; }
-    @Override public boolean isAccountNonLocked() { return true; }
     @Override public boolean isCredentialsNonExpired() { return true; }
 
     public Long getId() { return id; }

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <title>Créer votre compte – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+</head>
+<body>
+<div class="login-page">
+    <section class="login-side">
+        <div class="brand d-flex align-items-center gap-2 text-white fw-bold fs-5">
+            <span class="brand-mark">LAG</span> LAG Inc.
+        </div>
+        <div>
+            <h2>Créez votre compte en quelques secondes.</h2>
+        </div>
+        <p class="small mb-0">6GEI505 – Projet de conception · UQAC</p>
+    </section>
+
+    <section class="login-form">
+        <form method="post" novalidate="" th:action="@{/inscription}" th:object="${formulaire}">
+            <h1 class="h3 fw-bold mb-1">Créer votre compte</h1>
+
+            <div class="alert alert-danger py-2" th:if="${messageErreur}">
+                <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${messageErreur}">Erreur</span></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <label class="form-label" for="prenom">Prénom *</label>
+                    <input class="form-control" id="prenom" maxlength="50" required="" th:field="*{prenom}" type="text"/>
+                </div>
+                <div class="col-6">
+                    <label class="form-label" for="nom">Nom *</label>
+                    <input class="form-control" id="nom" maxlength="50" required="" th:field="*{nom}" type="text"/>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="courriel">Courriel professionnel *</label>
+                <input autocomplete="username" class="form-control" id="courriel" maxlength="100" placeholder="prenom.nom@laginc.com" required="" th:field="*{courriel}" type="email"/>
+                <div class="form-text">Doit se terminer par <code>@laginc.com</code>.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="motDePasse">Mot de passe *</label>
+                <div class="input-group">
+                    <input autocomplete="new-password" class="form-control" id="motDePasse" minlength="8" required="" th:field="*{motDePasse}" type="password"/>
+                    <button aria-label="Afficher le mot de passe" class="btn btn-outline-secondary" data-toggle-password="#motDePasse" type="button"><i class="bi bi-eye"></i></button>
+                </div>
+                <div class="form-text">8 caractères minimum.</div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" for="confirmation">Confirmer le mot de passe *</label>
+                <input autocomplete="new-password" class="form-control" id="confirmation" minlength="8" required="" th:field="*{confirmation}" type="password"/>
+            </div>
+
+            <button class="btn btn-primary btn-lg w-100" type="submit">Créer mon compte</button>
+            <p class="form-text text-center mt-3 mb-0">Vous avez déjà un compte ?
+                <a th:href="@{/connexion}">Se connecter</a></p>
+        </form></section></div>
+<script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>
+</body>
+</html>

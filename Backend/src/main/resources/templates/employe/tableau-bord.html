@@ -1,120 +1,157 @@
 <!DOCTYPE html>
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta name="_csrf" th:content="${_csrf.token}"/>
-<meta name="_csrf_header" th:content="${_csrf.headerName}"/>
-<title>Tableau de bord – LAG Inc.</title>
-<link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
-<link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
-<link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1" name="viewport"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>Tableau de bord – LAG Inc.</title>
+    <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}"/>
+    <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.min.css}"/>
+    <link href="/assets/css/app.css" rel="stylesheet" th:href="@{/assets/css/app.css}"/>
 </head>
 <body>
 <div class="app">
-<aside class="sidebar" id="sidebar">
-<a class="brand" href="/employe/tableau-bord">
-<span class="brand-mark">LAG</span>
-<span>LAG Inc.<small>Projets et temps</small></span>
-</a>
-<nav class="nav flex-column">
-<a class="nav-link active" href="/employe/tableau-bord">
-<i class="bi bi-grid-1x2"></i> Tableau de bord</a>
-<div class="nav-section">Mon travail</div>
-<a class="nav-link" href="/employe/projets">
-<i class="bi bi-folder2-open"></i> Mes projets</a>
-<a class="nav-link" href="/employe/mes-taches">
-<i class="bi bi-list-check"></i> Mes tâches</a>
-<a class="nav-link" href="/employe/feuille-temps">
-<i class="bi bi-calendar-week"></i> Feuille de temps</a>
-</nav>
-<div class="sidebar-footer">6GEI505 · UQAC</div>
-</aside>
-<div class="main">
-<header class="topbar">
-<div class="d-flex align-items-center gap-2">
-<button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
-<i class="bi bi-list"></i></button>
-<nav aria-label="Fil d'Ariane">
-<ol class="breadcrumb">
-<li class="breadcrumb-item"><a href="/employe/tableau-bord">Accueil</a></li>
-<li aria-current="page" class="breadcrumb-item active">Tableau de bord</li>
-</ol>
-</nav>
-</div>
-<div class="d-flex align-items-center gap-3">
-<div class="user-chip">
-<span class="avatar" th:text="${utilisateurConnecte.initiales}">AB</span>
-<span class="d-none d-sm-block">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/employe/tableau-bord">
+            <span class="brand-mark">LAG</span>
+            <span>LAG Inc.<small>Projets et temps</small></span>
+        </a>
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="/employe/tableau-bord">
+                <i class="bi bi-grid-1x2"></i> Tableau de bord</a>
+            <div class="nav-section">Mon travail</div>
+            <a class="nav-link" href="/employe/projets">
+                <i class="bi bi-folder2-open"></i> Mes projets</a>
+            <a class="nav-link" href="/employe/mes-taches">
+                <i class="bi bi-list-check"></i> Mes tâches</a>
+            <a class="nav-link" href="/employe/feuille-temps">
+                <i class="bi bi-calendar-week"></i> Feuille de temps</a>
+        </nav>
+        <div class="sidebar-footer">6GEI505 · UQAC</div>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-2">
+                <button aria-label="Ouvrir le menu" class="btn btn-sm btn-light d-lg-none" data-toggle-sidebar="" type="button">
+                    <i class="bi bi-list"></i></button>
+                <nav aria-label="Fil d'Ariane">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/employe/tableau-bord">Accueil</a></li>
+                        <li aria-current="page" class="breadcrumb-item active">Tableau de bord</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="user-chip">
+                    <span class="avatar" th:text="${utilisateurConnecte.initiales}">AB</span>
+                    <span class="d-none d-sm-block">
 <span class="name d-block" th:text="${utilisateurConnecte.nomComplet}">Adama A. Baldé</span>
 <span class="role" th:text="${utilisateurConnecte.roleLibelle}">Employé</span>
 </span>
-</div>
-<form method="post" th:action="@{/deconnexion}">
-<button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
-<i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
-</form>
-</div>
-</header>
-<main class="content">
-<div class="page-head">
-<div>
-<h1>Bonjour, <span th:text="${utilisateurConnecte.prenom}">Adama</span></h1>
-<p>Semaine du 2 novembre 2026</p>
-</div>
-<div class="d-flex gap-2">
-<a class="btn btn-primary" href="/employe/feuille-temps"><i class="bi bi-clock-history me-1"></i>Saisir mes heures</a>
-</div>
-</div>
-<div class="row g-3 mb-4">
-<div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-green"><i class="bi bi-clock"></i></span>
-<div><div class="kpi-value"><span>0,0</span> h</div>
-<div class="kpi-label">Saisies cette semaine</div></div>
-</div></div></div>
-<div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-violet"><i class="bi bi-list-check"></i></span>
-<div><div class="kpi-value">0</div><div class="kpi-label">Tâches assignées</div></div>
-</div></div></div>
-<div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
-<span class="kpi-icon tone-green"><i class="bi bi-folder2-open"></i></span>
-<div><div class="kpi-value">0</div><div class="kpi-label">Projets en cours</div></div>
-</div></div></div>
-<div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/employe/feuille-temps"><div class="card-body kpi">
-<span class="kpi-icon tone-amber"><i class="bi bi-calendar-week"></i></span>
-<div><div class="mb-1"><span class="statut">Aucune feuille</span></div>
-<div class="kpi-label">Feuille de la semaine</div></div>
-</div></a></div>
-</div>
-<div class="row g-3">
-<div class="col-xl-8">
-<div class="card h-100">
-<div class="card-header d-flex justify-content-between align-items-center">
-<span>Projets récents</span>
-<a class="small" href="/employe/projets">Voir tous les projets</a>
-</div>
-<div class="table-responsive">
-<table class="table table-hover">
-<thead><tr><th>Code</th><th>Projet</th><th>Statut</th><th style="width:34%">Avancement</th></tr></thead>
-<tbody>
-<tr><td class="empty-state" colspan="4"><i class="bi bi-folder2"></i>Aucun projet pour le moment.</td></tr>
-</tbody>
-</table>
-</div>
-</div>
-</div>
-<div class="col-xl-4">
-<div class="card h-100">
-<div class="card-header d-flex justify-content-between align-items-center">
-<span>Mes tâches ouvertes</span><a class="small" href="/employe/mes-taches">Tout voir</a></div>
-<ul class="list-group list-group-flush">
-<li class="list-group-item empty-state">Aucune tâche assignée pour le moment.</li>
-</ul>
-</div>
-</div>
-</div>
-</main>
-</div>
+                </div>
+                <form method="post" th:action="@{/deconnexion}">
+                    <button class="btn btn-sm btn-outline-secondary" title="Se déconnecter" type="submit">
+                        <i class="bi bi-box-arrow-right"></i><span class="d-none d-md-inline ms-1">Déconnexion</span></button>
+                </form>
+            </div>
+        </header>
+        <main class="content">
+            <div class="page-head">
+                <div>
+                    <h1>Bonjour, <span th:text="${utilisateurConnecte.prenom}">Adama</span></h1>
+                    <p th:text="'Semaine du ' + ${libelleSemaine}">Semaine du 30 novembre 2026</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a class="btn btn-primary" href="/employe/feuille-temps">
+                        <i class="bi bi-calendar-week me-1"></i>Saisir mes heures</a>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                    <span class="kpi-icon tone-green"><i class="bi bi-clock"></i></span>
+                    <div><div class="kpi-value"><span th:text="${#numbers.formatDecimal(heuresSemaine, 1, 1)}">0,0</span> h</div>
+                        <div class="kpi-label">Saisies cette semaine</div></div>
+                </div></div></div>
+
+                <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                    <span class="kpi-icon tone-violet"><i class="bi bi-list-check"></i></span>
+                    <div><div class="kpi-value" th:text="${nbTaches}">0</div>
+                        <div class="kpi-label">Tâches assignées</div></div>
+                </div></div></div>
+
+                <div class="col-sm-6 col-xl-3"><div class="card"><div class="card-body kpi">
+                    <span class="kpi-icon tone-green"><i class="bi bi-folder2-open"></i></span>
+                    <div><div class="kpi-value" th:text="${nbProjetsActifs}">0</div>
+                        <div class="kpi-label">Projets en cours</div></div>
+                </div></div></div>
+
+                <div class="col-sm-6 col-xl-3"><a class="card text-decoration-none text-reset" href="/employe/feuille-temps"><div class="card-body kpi">
+                    <span class="kpi-icon tone-amber"><i class="bi bi-calendar-week"></i></span>
+                    <div><div class="mb-1">
+                        <span class="statut" th:if="${feuille == null}">Aucune feuille</span>
+                        <span th:if="${feuille != null}" th:class="${feuille.statutFeuille.css}"
+                              th:text="${feuille.statutFeuille.libelle}">Brouillon</span>
+                    </div>
+                        <div class="kpi-label">Feuille de la semaine</div></div>
+                </div></a></div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-xl-8">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Projets récents</span>
+                            <a class="small" href="/employe/projets">Voir tous les projets</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead><tr><th>Code</th><th>Projet</th><th>Statut</th><th style="width:34%">Avancement</th></tr></thead>
+                                <tbody>
+                                <tr th:each="s : ${suivis}">
+                                    <td><code th:text="${s.projet.codeProjet}">PRJ-001</code></td>
+                                    <td class="fw-semibold" th:text="${s.projet.titre}">Titre</td>
+                                    <td><span th:class="${s.projet.statutProjet.css}" th:text="${s.projet.statutProjet.libelle}">Actif</span></td>
+                                    <td>
+                                        <div class="small tabular mb-1" th:text="${s.progression.pourcentAvancement} + ' %'">0 %</div>
+                                        <div class="progress" style="height: 6px">
+                                            <div class="progress-bar bg-primary"
+                                                 th:style="'width:' + ${s.progression.pourcentAvancement} + '%'"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(suivis)}">
+                                    <td class="empty-state" colspan="4"><i class="bi bi-folder2"></i>Aucun projet.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-4">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Mes tâches ouvertes</span><a class="small" href="/employe/mes-taches">Tout voir</a></div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item" th:each="t : ${tachesOuvertes}">
+                                <div class="d-flex justify-content-between align-items-center gap-2">
+                            <span>
+                                <span class="fw-semibold" th:text="${t.nomTache}">Conception</span>
+                                <div class="small text-secondary"><code th:text="${t.projet.codeProjet}">PRJ-001</code></div>
+                            </span>
+                                    <span th:class="${t.statutTache.css}" th:text="${t.statutTache.libelle}">En cours</span>
+                                </div>
+                            </li>
+                            <li class="list-group-item empty-state" th:if="${#lists.isEmpty(tachesOuvertes)}">
+                                Aucune tâche assignée pour le moment.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
 </div>
 <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js" th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script src="/assets/js/app.js" th:src="@{/assets/js/app.js}"></script>

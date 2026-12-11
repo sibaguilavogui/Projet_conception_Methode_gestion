@@ -19,4 +19,17 @@ public class GestionnaireProjet extends Utilisateur {
 
     @Override
     public String getRoleCss() { return "role-gestionnaire"; }
+
+    /** US-06 : un gestionnaire ne modifie que les projets dont il répond. */
+    @Override
+    public boolean peutModifier(Projet projet) {
+        return projet != null && projet.estGerePar(getIdUtilisateur());
+    }
+
+    /** US-17 : une feuille le concerne si elle touche un de ses projets. */
+    @Override
+    public boolean peutApprouver(FeuilleTemps feuille) {
+        return feuille != null && feuille.getProjets().stream()
+                .anyMatch(p -> p.estGerePar(getIdUtilisateur()));
+    }
 }

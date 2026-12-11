@@ -1,5 +1,6 @@
 package com.laginc.gestion.depot;
 
+import com.laginc.gestion.modele.StatutCompte;
 import com.laginc.gestion.modele.Utilisateur;
 import java.util.List;
 import java.util.Optional;
@@ -19,14 +20,14 @@ public interface UtilisateurDepot extends JpaRepository<Utilisateur, Long> {
 
     List<Utilisateur> findAllByOrderByNomAscPrenomAsc();
 
-    long countByEstActifTrue();
+    long countByStatutCompte(StatutCompte statutCompte);
 
     @Query(value = "SELECT COUNT(*) FROM utilisateur WHERE id_role = :idRole", nativeQuery = true)
     long compterParRole(@Param("idRole") int idRole);
 
     /**
-     * Change le rôle d'un utilisateur. JPA ne peut pas changer la classe d'un objet
-     * (Employe -> GestionnaireProjet), on met donc directement la colonne à jour.
+     * JPA ne peut pas changer la classe d'un objet (Employe -> GestionnaireProjet),
+     * d'où la mise à jour directe de la colonne.
      */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "UPDATE utilisateur SET id_role = :idRole WHERE id_utilisateur = :id", nativeQuery = true)

@@ -4,6 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -15,13 +17,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
- * Classe mère abstraite de tous les utilisateurs (diagramme de classes).
- *
- * Héritage : une seule table UTILISATEUR (SINGLE_TABLE). La colonne id_role
- * indique quelle sous-classe créer : 1 = Administrateur, 2 = GestionnaireProjet, 3 = Employe.
- *
- * Polymorphisme : chaque sous-classe donne sa propre réponse aux méthodes
- * abstraites (code du rôle, page d'accueil, etc.).
+ * Classe mère abstraite des utilisateurs.
+ * Héritage en table unique : id_role indique la sous-classe,
+ * 1 = Administrateur, 2 = GestionnaireProjet, 3 = Employe.
  */
 @Entity
 @Table(name = "utilisateur")
@@ -46,15 +44,18 @@ public abstract class Utilisateur {
     @Column(name = "mot_de_passe_hash", nullable = false)
     private String motDePasseHash;
 
-    @Column(name = "est_actif", nullable = false)
-    private boolean estActif = true;
+    /** Trois états : en attente, actif, désactivé. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "statut_compte", nullable = false, length = 20)
+    private StatutCompte statutCompte = StatutCompte.EN_ATTENTE;
 
-    /** Association « possède » vers ROLE (lecture seule : la colonne sert aussi au discriminant). */
+
+
+    /** Rôle associé ; la colonne sert aussi de discriminant. */
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_role", insertable = false, updatable = false)
     private Role role;
 
-    // ---------------- méthodes polymorphes ----------------
 
     /** Code du rôle : ADMIN, GESTIONNAIRE ou EMPLOYE. */
     public abstract String getCodeRole();
@@ -68,7 +69,12 @@ public abstract class Utilisateur {
     /** Classe CSS du badge de rôle (voir app.css). */
     public abstract String getRoleCss();
 
-    // ---------------- méthodes communes ----------------
+    /** US-05 et US-06 : cet utilisateur peut-il modifier ce projet ? */
+    public abstract boolean peutModifier(Projet projet);
+
+    /** US-17 : cette feuille de temps relève-t-elle de cet utilisateur ? */
+    public abstract boolean peutApprouver(FeuilleTemps feuille);
+
 
     public String getNomComplet() {
         return prenom + " " + nom;
@@ -80,12 +86,15 @@ public abstract class Utilisateur {
         return (p + n).toUpperCase();
     }
 
-    /** Un compte désactivé ne peut plus se connecter. */
+    /** Seul un compte approuvé peut se connecter. */
     public boolean peutSeConnecter() {
-        return estActif;
+        return statutCompte == StatutCompte.ACTIF;
     }
 
-    // ---------------- accesseurs ----------------
+    public boolean isEnAttente()  { return statutCompte == StatutCompte.EN_ATTENTE; }
+    public boolean isActif()      { return statutCompte == StatutCompte.ACTIF; }
+    public boolean isDesactive()  { return statutCompte == StatutCompte.DESACTIVE; }
+
 
     public Long getIdUtilisateur() { return idUtilisateur; }
     public String getNom() { return nom; }
@@ -96,7 +105,7 @@ public abstract class Utilisateur {
     public void setCourriel(String courriel) { this.courriel = courriel; }
     public String getMotDePasseHash() { return motDePasseHash; }
     public void setMotDePasseHash(String motDePasseHash) { this.motDePasseHash = motDePasseHash; }
-    public boolean isEstActif() { return estActif; }
-    public void setEstActif(boolean estActif) { this.estActif = estActif; }
+    public StatutCompte getStatutCompte() { return statutCompte; }
+    public void setStatutCompte(StatutCompte statutCompte) { this.statutCompte = statutCompte;}
     public Role getRole() { return role; }
 }
