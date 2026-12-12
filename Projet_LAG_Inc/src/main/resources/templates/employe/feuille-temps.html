@@ -99,7 +99,7 @@
                     <span class="text-secondary ms-auto" th:if="${feuille.soumise}">
                     <i class="bi bi-hourglass-split me-1"></i>En attente des gestionnaires.</span>
                     <span class="text-success ms-auto" th:if="${feuille.approuvee}">
-                    <i class="bi bi-lock me-1"></i>Approuvée par tous les Gestionnaires, verrouillée.</span>
+                    <i class="bi bi-lock me-1"></i>Approuvée par tous les projets, verrouillée.</span>
                 </div>
 
                 <div class="card-body border-top">
@@ -144,9 +144,15 @@
                         <label class="form-label" for="idTache">Tâche *</label>
                         <select class="form-select" id="idTache" required="" th:field="*{idTache}">
                             <option value="">Choisissez une tâche…</option>
-                            <option th:each="t : ${mesTaches}" th:if="${!t.terminee}"
-                                    th:text="${t.projet.codeProjet} + ' – ' + ${t.nomTache} + (${t.sansSousTaches} ? '' : ' (tâche parente)')"
-                                    th:value="${t.idTache}">PRJ-001 – Conception</option>
+                            <optgroup th:each="p : ${mesProjets}"
+                                      th:label="${p.codeProjet} + ' — ' + ${p.titre}">
+                                <option th:each="t : ${mesTaches}"
+                                        th:if="${!t.terminee and t.projet.idProjet == p.idProjet}"
+                                        th:text="${t.tacheParente == null}
+                                                 ? ${t.nomTache} + (${t.sansSousTaches} ? '' : ' (tâche parente)')
+                                                 : '↳ ' + ${t.nomTache}"
+                                        th:value="${t.idTache}">Conception</option>
+                            </optgroup>
                         </select>
                     </div>
                     <div class="col-md-3">
