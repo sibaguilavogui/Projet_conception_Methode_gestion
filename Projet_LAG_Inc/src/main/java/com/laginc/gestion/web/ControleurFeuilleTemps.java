@@ -1,6 +1,8 @@
 package com.laginc.gestion.web;
 
 import com.laginc.gestion.modele.FeuilleTemps;
+import com.laginc.gestion.modele.Projet;
+import com.laginc.gestion.modele.Tache;
 import com.laginc.gestion.securite.DetailsUtilisateur;
 import com.laginc.gestion.service.FormulaireSaisie;
 import com.laginc.gestion.service.JourFeuille;
@@ -10,6 +12,7 @@ import com.laginc.gestion.service.ServiceTache;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -58,7 +61,9 @@ public class ControleurFeuilleTemps {
         model.addAttribute("joursFeuille", joursFeuille);
         model.addAttribute("semainePrecedente", feuille.getSemaineDebut().minusWeeks(1));
         model.addAttribute("semaineSuivante", feuille.getSemaineDebut().plusWeeks(1));
-        model.addAttribute("mesTaches", taches.mesTaches(connecte.getId()));
+        List<Tache> mesTaches = taches.mesTaches(connecte.getId());
+        model.addAttribute("mesTaches", mesTaches);
+        model.addAttribute("mesProjets", projetsOuverts(mesTaches));
         return "employe/feuille-temps";
     }
 
@@ -122,6 +127,22 @@ public class ControleurFeuilleTemps {
             redirection.addFlashAttribute("messageErreur", e.getMessage());
             return retour(null);
         }
+    }
+
+    /** Les projets de la liste déroulante, un seul par code, pour grouper les tâches. */
+    private List<Projet> projetsOuverts(List<Tache> mesTaches) {
+        List<Projet> projets = new ArrayList<>();
+        for (Tache t : mesTaches) {
+            if (t.isTerminee()) {
+                continue;
+            }
+            Long id = t.getProjet().getIdProjet();
+            if (projets.stream().noneMatch(p -> p.getIdProjet().equals(id))) {
+                projets.add(t.getProjet());
+            }
+        }
+        projets.sort(Comparator.comparing(Projet::getCodeProjet));
+        return projets;
     }
 
     private String retour(String jour) {
